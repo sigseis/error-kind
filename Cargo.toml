@@ -26,7 +26,7 @@ error-kind-macros = { path = "error-kind-macros", version = "0.0.2"}
 proc-macro2 = "1"
 quote = "1"
 syn = "2"
-typed-ident = "0.0.4"
+typed-ident = { version = "0.0.6", features = ["proc-macro"] }
 
 # ------------------------------------------------------------------------------
 [workspace.lints.rust]

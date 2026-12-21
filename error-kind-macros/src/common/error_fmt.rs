@@ -8,7 +8,7 @@ use syn::parse::{Parse, ParseStream};
 use syn::punctuated::Punctuated;
 use syn::spanned::Spanned;
 use syn::{Attribute, Error, Expr, Ident, LitStr, Result, Token, parse_quote};
-use typed_ident::presets::unicode::CamelIdent;
+use typed_ident::ToTypedIdent;
 
 // =============================================================================
 // TYPES
@@ -46,9 +46,8 @@ impl ErrorFmt {
         let mut args = match error_attributes.into_iter().next() {
             Some((_, args)) => args?,
             None => {
-                // TODO: This could be cleaner - typed_ident::str::words(...);
-                let display_name = CamelIdent::new_boxed(ident.to_string()).unwrap();
-                let display_name = display_name
+                let display_name = ident
+                    .to_typed_ident()
                     .words()
                     .type_erased()
                     .collect::<Vec<_>>()
