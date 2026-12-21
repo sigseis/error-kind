@@ -7,10 +7,10 @@
 name = "error-kind"
 authors.workspace = true
 categories = ["rust-patterns", "no-std"]
-description = "Separate `Error` from `ErrorKind` with convenient derive macros!"
+description = "Generate `Error` and `ErrorKind` types, with conditionally compiled diagnostics information!"
 documentation.workspace = true
 edition.workspace = true
-keywords = ["error", "error-handling", "derive"]
+keywords = ["derive", "error", "error-handling", "error-kind", "kind"]
 license.workspace = true
 readme.workspace = true
 repository.workspace = true
