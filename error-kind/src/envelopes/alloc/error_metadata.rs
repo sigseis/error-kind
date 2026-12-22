@@ -3,7 +3,7 @@
 // =============================================================================
 
 // -----------------------------------------------------------------------------
-use crate::details::StaticString;
+use crate::details::Description;
 use crate::envelopes::alloc::ContextEntry;
 use core::fmt::Formatter;
 use core::panic::Location;
@@ -35,9 +35,9 @@ pub(crate) struct ErrorMetadata {
 // -----------------------------------------------------------------------------
 impl ErrorMetadata {
     #[inline]
-    pub fn new<S>(description: S, location: Option<&'static Location<'static>>) -> Self
+    pub fn new<D>(description: D, location: Option<&'static Location<'static>>) -> Self
     where
-        S: StaticString,
+        D: Description,
     {
         Self {
             #[cfg(feature = "backtrace")]

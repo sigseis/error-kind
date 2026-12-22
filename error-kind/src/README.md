@@ -49,9 +49,14 @@ assert_eq!(
 );
 ```
 
-Error details will be **compiled-out** unless your error type is configured to capture it.
+If an error type doesn't capture provided diagnostics information, **the compiler is free to optimize it away**.
 
-This works by depending on compiler optimizations. If an error type doesn't capture provided diagnostics information, the compiler is free to optimize it away entirely.
+Whether a type uses diagnostics information is suggested to the compiler via two avenues:
+
+1. Many functions take closures which the error type simply will not execute.
+2. Trait bodies that do nothing with a closure are marked `#[inline(always)]`.
+
+This pattern allows us to mark-up functions with diagnostic detail, and in release mode have the best chance of the compiler stripping it away (while not sacrificing developer convenience).
 
 ```rust
 # use error_kind::{ResultExt, TrivialError};
@@ -174,87 +179,7 @@ pub struct Error {
 >
 > This may be desirable, our recommendation for this pattern is for library crates to **never enable `debug`**, and then binary crates get to explicitly enable this.
 >
-> But, if that doesn't feel safe, you can opt for something more explicit - like using *generics* (see the next example).
-</details>
-
-<details>
-<summary><strong>Use generics to enable/disable diagnostics.</strong></summary>
-
-Because errors implement a common interface, you can write functions to generically use different configurations of errors.
-
-```rust
-use error_kind::{ResultExt, TrivialError};
-
-#[derive(Copy, Clone, Debug, error_kind::ErrorKind, Eq, PartialEq)]
-pub enum ErrorKind {
-    EmptyData,
-    InvalidData,
-    // ...
-}
-
-// Create error-generic functions:
-mod generic {
-    use super::*;
-
-    pub fn parse_u64<E>(data: &str) -> Result<u64, E>
-    where
-        E: error_kind::Error<Kind = ErrorKind> + TrivialError,
-    {
-        if data.is_empty() {
-            return Err(E::new(ErrorKind::EmptyData));
-        }
-
-        u64::from_str_radix(data, 10)
-            .map_err(|_| E::new(ErrorKind::InvalidData))
-            .with_context(|| format!("failed to parse: '{data}'"))
-    }
-}
-
-// Provide a debug module:
-pub mod debug {
-    use super::*;
-
-    #[derive(Clone, Debug, error_kind::Error)]
-    pub struct Error {
-        envelope: error_kind::envelopes::Diagnostic<ErrorKind>,
-    }
-
-    pub fn parse_u64(data: &str) -> Result<u64, Error> {
-        generic::parse_u64(data)
-    }
-}
-
-// Provide a release module (just for organizing purposes):
-mod release {
-    use super::*;
-
-    #[derive(Clone, Debug, error_kind::Error)]
-    pub struct Error {
-        error_kind: ErrorKind,
-    }
-
-    pub fn parse_u64(data: &str) -> Result<u64, Error> {
-        generic::parse_u64(data)
-    }
-}
-
-// Then, users can enable diagnostics in certain code paths:
-# fn main() {
-assert_eq!(
-    release::parse_u64("abc").unwrap_err().to_string(),
-    "invalid data",
-);
-assert_eq!(
-    debug::parse_u64("abc").unwrap_err().to_string(),
-    concat!(
-        "invalid data\n",
-        "\n",
-        "with context:\n",
-        "╰─ failed to parse: 'abc'",
-    ),
-);
-# }
-```
+> A separate option is to only enable this for testing for better error messages on test failures (`#[cfg(test)]`).
 </details>
 
 <details>
@@ -525,6 +450,14 @@ If you don't have the `alloc` feature enabled for this crate, the description fo
 
 This allows no-alloc crates to write dynamic error descriptions which they can only conditionally enable on platforms that actually support them.
 </details>
+
+## Features
+
+| **Name**     | **Description**                                                                |
+|--------------|--------------------------------------------------------------------------------|
+| `alloc`      | Allows you to allocate diagnostic information, and wrap errors in `Arc`/`Box`. |
+| `backtrace`  | Allows capturing of a backtraces on error using `std::backtrace`.              |
+| `macros`     | Allows for use of all derive and attribute macros. *(enabled by default)*      |
 
 ## When to Use
 

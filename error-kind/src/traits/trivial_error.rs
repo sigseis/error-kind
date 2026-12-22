@@ -4,7 +4,7 @@
 
 // -----------------------------------------------------------------------------
 use crate::Error;
-use crate::details::StaticString;
+use crate::details::Description;
 
 // =============================================================================
 // TRAITS
@@ -32,7 +32,7 @@ pub trait TrivialError: Error {
     /// to collect description information. See [`envelopes`] for more details.
     ///
     /// [`envelopes`]: crate::envelopes
-    fn with_description<S>(error_kind: Self::Kind, description: S) -> Self
+    fn with_description<D>(error_kind: Self::Kind, description: D) -> Self
     where
-        S: StaticString;
+        D: Description;
 }

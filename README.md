@@ -56,22 +56,16 @@ assert_eq!(
 );
 ```
 
-Error details will be **compiled-out** unless your error type is configured to capture it.
+If an error type doesn't capture provided diagnostics information, **the compiler is free to optimize it away**.
 
-This works by depending on compiler optimizations. If an error type doesn't capture provided diagnostics information, the compiler is free to optimize it away entirely.
+Whether a type uses diagnostics information is suggested to the compiler via two avenues:
+
+1. Many functions take closures which the error type simply will not execute.
+2. Trait bodies that do nothing with a closure are marked `#[inline(always)]`.
+
+This pattern allows us to mark-up functions with diagnostic detail, and in release mode have the best chance of the compiler stripping it away (while not sacrificing developer convenience).
 
 ```rust
-use error_kind::{ResultExt, TrivialError};
-#[derive(Copy, Clone, Debug, error_kind::ErrorKind, Eq, PartialEq)]
-pub enum ErrorKind { EmptyData, InvalidData }
-fn parse_u64(data: &str) -> Result<u64, Error> {
-        if data.is_empty() {
-            return Err(Error::new(ErrorKind::EmptyData));
-    }
-    u64::from_str_radix(data, 10)
-        .map_err(|_| Error::new(ErrorKind::InvalidData))
-        .with_context(|| format!("failed to parse: '{data}'"))
-}
 // - - - - - - - - - - - - - - - - snip - - - - - - - - - - - - - - - -
 
 #[derive(Clone, Debug, error_kind::Error)]
@@ -92,8 +86,9 @@ assert_eq!(
     parse_u64("abc").unwrap_err().to_string(),
     concat!(
         "invalid data\n",
-        "  with context\n",
-        "  ╰─ failed to parse: 'abc'",
+        "\n",
+        "with context:\n",
+        "╰─ failed to parse: 'abc'",
     ),
 );
 ```
@@ -101,17 +96,6 @@ assert_eq!(
 You can expose the underlying error kind for your users to inspect.
 
 ```rust
-use error_kind::{ResultExt, TrivialError};
-#[derive(Copy, Clone, Debug, error_kind::ErrorKind, Eq, PartialEq)]
-pub enum ErrorKind { EmptyData, InvalidData }
-fn parse_u64(data: &str) -> Result<u64, Error> {
-        if data.is_empty() {
-            return Err(Error::new(ErrorKind::EmptyData));
-    }
-    u64::from_str_radix(data, 10)
-        .map_err(|_| Error::new(ErrorKind::InvalidData))
-        .with_context(|| format!("failed to parse: '{data}'"))
-}
 // - - - - - - - - - - - - - - - - snip - - - - - - - - - - - - - - - -
 
 #[derive(Clone, Debug, error_kind::Error)]
@@ -180,86 +164,7 @@ pub struct Error {
 >
 > This may be desirable, our recommendation for this pattern is for library crates to **never enable `debug`**, and then binary crates get to explicitly enable this.
 >
-> But, if that doesn't feel safe, you can opt for something more explicit - like using *generics* (see the next example).
-</details>
-
-<details>
-<summary><strong>Use generics to enable/disable diagnostics.</strong></summary>
-
-Because errors implement a common interface, you can write functions to generically use different configurations of errors.
-
-```rust
-use error_kind::{ResultExt, TrivialError};
-
-#[derive(Copy, Clone, Debug, error_kind::ErrorKind, Eq, PartialEq)]
-pub enum ErrorKind {
-    EmptyData,
-    InvalidData,
-    // ...
-}
-
-// Create error-generic functions:
-mod generic {
-    use super::*;
-
-    pub fn parse_u64<E>(data: &str) -> Result<u64, E>
-    where
-        E: error_kind::Error<Kind = ErrorKind> + TrivialError,
-    {
-        if data.is_empty() {
-            return Err(E::new(ErrorKind::EmptyData));
-        }
-
-        u64::from_str_radix(data, 10)
-            .map_err(|_| E::new(ErrorKind::InvalidData))
-            .with_context(|| format!("failed to parse: '{data}'"))
-    }
-}
-
-// Provide a debug module:
-pub mod debug {
-    use super::*;
-
-    #[derive(Clone, Debug, error_kind::Error)]
-    pub struct Error {
-        envelope: error_kind::envelopes::Diagnostic<ErrorKind>,
-    }
-
-    pub fn parse_u64(data: &str) -> Result<u64, Error> {
-        generic::parse_u64(data)
-    }
-}
-
-// Provide a release module (just for organizing purposes):
-mod release {
-    use super::*;
-
-    #[derive(Clone, Debug, error_kind::Error)]
-    pub struct Error {
-        error_kind: ErrorKind,
-    }
-
-    pub fn parse_u64(data: &str) -> Result<u64, Error> {
-        generic::parse_u64(data)
-    }
-}
-
-// Then, users can enable diagnostics in certain code paths:
-fn main() {
-assert_eq!(
-    release::parse_u64("abc").unwrap_err().to_string(),
-    "invalid data",
-);
-assert_eq!(
-    debug::parse_u64("abc").unwrap_err().to_string(),
-    concat!(
-        "invalid data\n",
-        "  with context\n",
-        "  ╰─ failed to parse: 'abc'",
-    ),
-);
-}
-```
+> A separate option is to only enable this for testing for better error messages on test failures (`#[cfg(test)]`).
 </details>
 
 <details>
@@ -270,7 +175,6 @@ Multiple kinds of errors can occur down some code-paths.
 You can compose them together by creating an `ErrorDomain`.
 
 ```rust
-use std::path::Path;
 use error_kind::{error, ErrorKind, ResultExt, TrivialError};
 
 #[derive(Copy, Clone, Debug, ErrorKind, Eq, PartialEq)]
@@ -331,17 +235,19 @@ assert_eq!(
     general_function(Path::new("non-existent")).unwrap_err().to_string(),
     concat!(
         r#"read error: file not found"#, '\n',
-        r#"  with context"#, '\n',
-        r#"  ╰─ while reading file: "non-existent""#,
+        '\n',
+        r#"with context:"#, '\n',
+        r#"╰─ while reading file: "non-existent""#,
     ),
 );
 assert_eq!(
     general_function(Path::new("bad-content")).unwrap_err().to_string(),
     concat!(
         r#"parse error: invalid data"#, '\n',
-        r#"  with context"#, '\n',
-        r#"  ├─ failed to parse: "abc""#, '\n',
-        r#"  ╰─ while reading file: "bad-content""#,
+        '\n',
+        r#"with context:"#, '\n',
+        r#"├─ failed to parse: "abc""#, '\n',
+        r#"╰─ while reading file: "bad-content""#,
     ),
 );
 ```
@@ -350,6 +256,7 @@ You can create multiple domains, and they can automatically compose into other s
 
 See the [`ErrorDomain`](https://docs.rs/error-kind/latest/error_kind/trait.ErrorDomain.html) documentation for more information.
 </details>
+
 
 <details>
 <summary><strong>Alternate display formats show file & line numbers.</strong></summary>
@@ -398,9 +305,10 @@ assert_eq!(
     concat!(
         "invalid data\n",
         "  at error-kind/src/README.md:27:22\n",
-        "  with context\n",
-        "  ╰─ failed to parse: 'abc'\n",
-        "       at error-kind/src/README.md:28:10",
+        "\n",
+        "with context:\n",
+        "╰─ failed to parse: 'abc'\n",
+        "   at error-kind/src/README.md:28:10",
     ),
 );
 ```
@@ -419,12 +327,6 @@ The context will only be constructed on an error, and it will be attached on *an
 Context is a stack, so this pushes some new context onto the stack. And, like usual, this will be optimized-out if the error type doesn't collect it.
 
 ```rust
-use std::path::Path;
-#[derive(Clone, Copy, Debug, error_kind::ErrorKind)]
-enum MyErrorKind { Variant }
-#[derive(Clone, Copy, Debug, error_kind::Error)]
-struct MyError(MyErrorKind);
-fn read_file(file: &Path) -> Result<String, MyError> { todo!() }
 use error_kind::error;
 
 // On error, add the context "while attempting to read '...'".
@@ -439,12 +341,6 @@ fn process_file(file: &Path) -> Result<String, MyError> {
 Semantically, this is equivalent to rewriting the function like so:
 
 ```rust
-use std::path::Path;
-#[derive(Clone, Copy, Debug, error_kind::ErrorKind)]
-enum MyErrorKind { Variant }
-#[derive(Clone, Copy, Debug, error_kind::Error)]
-struct MyError(MyErrorKind);
-fn read_file(file: &Path) -> Result<String, MyError> { todo!() }
 use error_kind::error;
 
 fn process_file(file: &Path) -> Result<String, MyError> {
@@ -458,17 +354,11 @@ fn process_file(file: &Path) -> Result<String, MyError> {
 }
 ```
 
-**[`Err!(...)`](https://docs.rs/error-kind/latest/error_kind/macro.Err.html) can be used to conditionally compile-out `alloc` functionality.**
+**[`err!(...)`](https://docs.rs/error-kind/latest/error_kind/macro.err.html) can be used to conditionally compile-out `alloc` functionality.**
 
 Aside from context information, errors can have an attached description:
 
 ```rust
-use std::path::Path;
-#[derive(Clone, Copy, Debug, error_kind::ErrorKind)]
-enum MyErrorKind { EmptyData, UnexpectedZero }
-#[derive(Clone, Copy, Debug, error_kind::Error)]
-struct MyError(MyErrorKind);
-fn read_file(file: &Path) -> Result<String, MyError> { todo!() }
 use error_kind::{error, TrivialError};
 
 const VERSION: &str = "0.2.0";
@@ -491,15 +381,9 @@ There are two issues here:
 1. There's a lot of boilerplate here (`MyError`, `format!`, etc).
 2. If your crate supports no-alloc, you now have a `format!` call you have to somehow remove.
 
-Both of these issues can be solved with `Err!(...)` (~= `Err(`[`err!`](https://docs.rs/error-kind/latest/error_kind/macro.err.html)`(...))`):
+Both of these issues can be solved with `Err!(...)` (~= `Err(err!(...))`):
 
 ```rust
-use std::path::Path;
-#[derive(Clone, Copy, Debug, error_kind::ErrorKind)]
-enum MyErrorKind { EmptyData, UnexpectedZero }
-#[derive(Clone, Copy, Debug, error_kind::Error)]
-struct MyError(MyErrorKind);
-fn read_file(file: &Path) -> Result<String, MyError> { todo!() }
 use error_kind::Err;
 
 const VERSION: &str = "0.2.0";
@@ -527,9 +411,17 @@ If you don't have the `alloc` feature enabled for this crate, the description fo
 This allows no-alloc crates to write dynamic error descriptions which they can only conditionally enable on platforms that actually support them.
 </details>
 
+## Features
+
+| **Name**     | **Description**                                                                |
+|--------------|--------------------------------------------------------------------------------|
+| `alloc`      | Allows you to allocate diagnostic information, and wrap errors in `Arc`/`Box`. |
+| `backtrace`  | Allows capturing of a backtraces on error using `std::backtrace`.              |
+| `macros`     | Allows for use of all derive and attribute macros. *(enabled by default)*      |
+
 ## When to Use
 
-You should use `error-kind` when you can accept a separation between the [`Error`] and [`ErrorKind`] types.
+You should use `error-kind` when you can accept a separation between the `Error` and `ErrorKind` types.
 
 As demonstrated, this separation is valuable because it grants you flexibility in how you format your errors depending on configuration. It also allows us to provide trait interfaces to let surrounding code stay marked-up with diagnostics information.
 

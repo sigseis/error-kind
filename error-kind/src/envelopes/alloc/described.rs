@@ -12,7 +12,7 @@ mod tests;
 // =============================================================================
 
 // -----------------------------------------------------------------------------
-use crate::details::StaticString;
+use crate::details::Description;
 use crate::envelopes::{Diagnostic, ErrorEnvelope, Located};
 use crate::{Context, ErrorContext, ErrorKind};
 use core::fmt::{Display, Formatter};
@@ -125,9 +125,9 @@ impl<K: ErrorKind> ErrorEnvelope for Described<K> {
 
     #[track_caller]
     #[inline]
-    fn with_description<S>(kind: Self::Kind, description: S) -> Self
+    fn with_description<D>(kind: Self::Kind, description: D) -> Self
     where
-        S: StaticString,
+        D: Description,
     {
         Self {
             description: description.into_owned(),

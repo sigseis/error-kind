@@ -12,7 +12,7 @@ mod tests;
 // =============================================================================
 
 // -----------------------------------------------------------------------------
-use crate::details::StaticString;
+use crate::details::Description;
 use crate::envelopes::alloc::{ContextEntry, ErrorMetadata};
 use crate::envelopes::{Described, ErrorEnvelope, Located};
 use crate::{Context, ErrorContext, ErrorKind};
@@ -194,9 +194,9 @@ impl<K: ErrorKind> ErrorEnvelope for Diagnostic<K> {
 
     #[track_caller]
     #[inline]
-    fn with_description<S>(kind: Self::Kind, description: S) -> Self
+    fn with_description<D>(kind: Self::Kind, description: D) -> Self
     where
-        S: StaticString,
+        D: Description,
     {
         Self {
             inner: Arc::new(BoxedData {
