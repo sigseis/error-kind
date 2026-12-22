@@ -10,6 +10,14 @@ release during this time, including patch releases.
 
 ## [Unreleased]
 
+### Added
+
+- `ErrorKind` now supports having attached associated data.
+
+### Breaking Change
+
+- Field binding in `#[error(...)]` on variants for `ErrorDomain` has changed.
+
 ## [0.0.2] - 2026-11-20
 
 ### Added
