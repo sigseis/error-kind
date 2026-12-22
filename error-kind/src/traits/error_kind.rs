@@ -3,7 +3,7 @@
 // =============================================================================
 
 // -----------------------------------------------------------------------------
-use crate::details::StaticString;
+use crate::details::Description;
 use crate::envelopes::ErrorEnvelope;
 use crate::{Context, ErrorContext};
 use core::fmt::{Debug, Display};
@@ -200,9 +200,9 @@ impl<K: ErrorKind> ErrorEnvelope for K {
     }
 
     #[inline(always)]
-    fn with_description<S>(kind: Self::Kind, _description: S) -> Self
+    fn with_description<D>(kind: Self::Kind, _description: D) -> Self
     where
-        S: StaticString,
+        D: Description,
     {
         kind
     }

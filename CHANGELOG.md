@@ -13,10 +13,14 @@ release during this time, including patch releases.
 ### Added
 
 - `ErrorKind` now supports having attached associated data.
+- `Description` now supports `FnOnce() -> D`, to allow for lazy descriptions.
 
 ### Breaking Change
 
 - Field binding in `#[error(...)]` on variants for `ErrorDomain` has changed.
+- `StaticString` was renamed to `Description`.
+- `Description` no longer requires `Send`, `Sync`, or `'static`.
+- `Description::try_borrow` was removed, and `Description::into_borrowed` added.
 
 ## [0.0.2] - 2026-11-20
 

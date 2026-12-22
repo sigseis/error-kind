@@ -3,7 +3,7 @@
 // =============================================================================
 
 // -----------------------------------------------------------------------------
-use crate::details::StaticString;
+use crate::details::Description;
 use crate::{ErrorContext, ErrorKind};
 use core::fmt::{Debug, Display};
 
@@ -35,7 +35,7 @@ pub trait ErrorEnvelope: ErrorContext + Debug + Display {
     fn new(error_kind: Self::Kind) -> Self;
 
     /// Constructs a new envelope with the provided `error_kind` and `description`.
-    fn with_description<S>(error_kind: Self::Kind, description: S) -> Self
+    fn with_description<D>(error_kind: Self::Kind, description: D) -> Self
     where
-        S: StaticString;
+        D: Description;
 }

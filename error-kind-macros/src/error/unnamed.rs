@@ -67,9 +67,9 @@ fn expand_trivial_error_impl(
 
             #[track_caller]
             #[inline]
-            fn with_description<S>(error_kind: Self::Kind, description: S) -> Self
+            fn with_description<D>(error_kind: Self::Kind, description: D) -> Self
             where
-                S: #crate_path::details::StaticString,
+                D: #crate_path::details::Description,
             {
                 Self(#crate_path::envelopes::ErrorEnvelope::with_description(error_kind, description))
             }

@@ -14,7 +14,7 @@ cfg_select! {
             ($error_kind:expr, $($arg:tt)*) => {
                 $crate::TrivialError::with_description(
                     $error_kind.into(),
-                    $crate::__private::format!($($arg)*),
+                    || $crate::__private::format!($($arg)*),
                 )
             };
         }

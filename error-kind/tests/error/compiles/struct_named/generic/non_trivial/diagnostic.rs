@@ -48,9 +48,9 @@ impl<K: error_kind::ErrorKind, T: std::fmt::Debug + Default> error_kind::Trivial
         Self::new(error_kind)
     }
     #[track_caller]
-    fn with_description<S>(error_kind: Self::Kind, description: S) -> Self
+    fn with_description<D>(error_kind: Self::Kind, description: D) -> Self
     where
-        S: error_kind::details::StaticString,
+        D: error_kind::details::Description,
     {
         Self::with_description(error_kind, description.into_owned())
     }
