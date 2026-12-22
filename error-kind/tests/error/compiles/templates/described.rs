@@ -173,62 +173,206 @@ fn display_with_description() {
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
     // WITH_MACRO
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-    assert_err!(with_macro(1), "error1: example description a");
-    assert_err!(with_macro(2), "error2: example description b");
-    assert_err!(with_macro(3), "error3: example description c");
+    #[rustfmt::skip]
+    assert_err!(
+        with_macro(1),
+        concat!(
+            "error1\n",
+            "\n",
+            "description:\n",
+            "  example description a",
+        )
+    );
+    #[rustfmt::skip]
+    assert_err!(
+        with_macro(2),
+        concat!(
+            "error2\n",
+            "\n",
+            "description:\n",
+            "  example description b",
+        )
+    );
+    #[rustfmt::skip]
+    assert_err!(
+        with_macro(3),
+        concat!(
+            "error3\n",
+            "\n",
+            "description:\n",
+            "  example description c",
+        )
+    );
 
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
     // WITH_MACRO (ALTERNATE)
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-    assert_alt_err!(with_macro(1), "error1: example description a");
-    assert_alt_err!(with_macro(2), "error2: example description b");
-    assert_alt_err!(with_macro(3), "error3: example description c");
+    #[rustfmt::skip]
+    assert_alt_err!(
+        with_macro(1),
+        concat!(
+            "error1\n",
+            "\n",
+            "description:\n",
+            "  example description a",
+        )
+    );
+    #[rustfmt::skip]
+    assert_alt_err!(
+        with_macro(2),
+        concat!(
+            "error2\n",
+            "\n",
+            "description:\n",
+            "  example description b",
+        )
+    );
+    #[rustfmt::skip]
+    assert_alt_err!(
+        with_macro(3),
+        concat!(
+            "error3\n",
+            "\n",
+            "description:\n",
+            "  example description c",
+        )
+    );
 
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
     // WITH_MACRO_TRAILING_COMMA
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+    #[rustfmt::skip]
     assert_err!(
         with_macro_trailing_comma(1),
-        "error1: example description a"
+        concat!(
+            "error1\n",
+            "\n",
+            "description:\n",
+            "  example description a",
+        )
     );
+    #[rustfmt::skip]
     assert_err!(
         with_macro_trailing_comma(2),
-        "error2: example description b"
+        concat!(
+            "error2\n",
+            "\n",
+            "description:\n",
+            "  example description b",
+        )
     );
+    #[rustfmt::skip]
     assert_err!(
         with_macro_trailing_comma(3),
-        "error3: example description c"
+        concat!(
+            "error3\n",
+            "\n",
+            "description:\n",
+            "  example description c",
+        )
     );
 
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
     // WITH_MACRO_TRAILING_COMMA (ALTERNATE)
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+    #[rustfmt::skip]
     assert_alt_err!(
         with_macro_trailing_comma(1),
-        "error1: example description a"
+        concat!(
+            "error1\n",
+            "\n",
+            "description:\n",
+            "  example description a",
+        )
     );
+    #[rustfmt::skip]
     assert_alt_err!(
         with_macro_trailing_comma(2),
-        "error2: example description b"
+        concat!(
+            "error2\n",
+            "\n",
+            "description:\n",
+            "  example description b",
+        )
     );
+    #[rustfmt::skip]
     assert_alt_err!(
         with_macro_trailing_comma(3),
-        "error3: example description c"
+        concat!(
+            "error3\n",
+            "\n",
+            "description:\n",
+            "  example description c",
+        )
     );
 
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
     // WITHOUT_MACRO
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-    assert_err!(without_macro(1), "error1: example description a");
-    assert_err!(without_macro(2), "error2: example description b");
-    assert_err!(without_macro(3), "error3: example description c");
+    #[rustfmt::skip]
+    assert_err!(
+        without_macro(1),
+        concat!(
+            "error1\n",
+            "\n",
+            "description:\n",
+            "  example description a",
+        )
+    );
+    #[rustfmt::skip]
+    assert_err!(
+        without_macro(2),
+        concat!(
+            "error2\n",
+            "\n",
+            "description:\n",
+            "  example description b",
+        )
+    );
+    #[rustfmt::skip]
+    assert_err!(
+        without_macro(3),
+        concat!(
+            "error3\n",
+            "\n",
+            "description:\n",
+            "  example description c",
+        )
+    );
 
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
     // WITHOUT_MACRO (ALTERNATE)
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-    assert_alt_err!(without_macro(1), "error1: example description a");
-    assert_alt_err!(without_macro(2), "error2: example description b");
-    assert_alt_err!(without_macro(3), "error3: example description c");
+    #[rustfmt::skip]
+    assert_alt_err!(
+        without_macro(1),
+        concat!(
+            "error1\n",
+            "\n",
+            "description:\n",
+            "  example description a",
+        )
+    );
+    #[rustfmt::skip]
+    assert_alt_err!(
+        without_macro(2),
+        concat!(
+            "error2\n",
+            "\n",
+            "description:\n",
+            "  example description b",
+        )
+    );
+    #[rustfmt::skip]
+    assert_alt_err!(
+        without_macro(3),
+        concat!(
+            "error3\n",
+            "\n",
+            "description:\n",
+            "  example description c",
+        )
+    );
 }
 
 // -----------------------------------------------------------------------------
@@ -301,62 +445,206 @@ fn display_with_context() {
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
     // WITH_MACRO
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-    assert_err!(with_macro(1), "error1: example description a");
-    assert_err!(with_macro(2), "error2: example description b");
-    assert_err!(with_macro(3), "error3: example description c");
+    #[rustfmt::skip]
+    assert_err!(
+        with_macro(1),
+        concat!(
+            "error1\n",
+            "\n",
+            "description:\n",
+            "  example description a",
+        )
+    );
+    #[rustfmt::skip]
+    assert_err!(
+        with_macro(2),
+        concat!(
+            "error2\n",
+            "\n",
+            "description:\n",
+            "  example description b",
+        )
+    );
+    #[rustfmt::skip]
+    assert_err!(
+        with_macro(3),
+        concat!(
+            "error3\n",
+            "\n",
+            "description:\n",
+            "  example description c",
+        )
+    );
 
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
     // WITH_MACRO (ALTERNATE)
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-    assert_alt_err!(with_macro(1), "error1: example description a");
-    assert_alt_err!(with_macro(2), "error2: example description b");
-    assert_alt_err!(with_macro(3), "error3: example description c");
+    #[rustfmt::skip]
+    assert_alt_err!(
+        with_macro(1),
+        concat!(
+            "error1\n",
+            "\n",
+            "description:\n",
+            "  example description a",
+        )
+    );
+    #[rustfmt::skip]
+    assert_alt_err!(
+        with_macro(2),
+        concat!(
+            "error2\n",
+            "\n",
+            "description:\n",
+            "  example description b",
+        )
+    );
+    #[rustfmt::skip]
+    assert_alt_err!(
+        with_macro(3),
+        concat!(
+            "error3\n",
+            "\n",
+            "description:\n",
+            "  example description c",
+        )
+    );
 
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
     // WITH_MACRO_TRAILING_COMMA
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+    #[rustfmt::skip]
     assert_err!(
         with_macro_trailing_comma(1),
-        "error1: example description a"
+        concat!(
+            "error1\n",
+            "\n",
+            "description:\n",
+            "  example description a",
+        )
     );
+    #[rustfmt::skip]
     assert_err!(
         with_macro_trailing_comma(2),
-        "error2: example description b"
+        concat!(
+            "error2\n",
+            "\n",
+            "description:\n",
+            "  example description b",
+        )
     );
+    #[rustfmt::skip]
     assert_err!(
         with_macro_trailing_comma(3),
-        "error3: example description c"
+        concat!(
+            "error3\n",
+            "\n",
+            "description:\n",
+            "  example description c",
+        )
     );
 
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
     // WITH_MACRO_TRAILING_COMMA (ALTERNATE)
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+    #[rustfmt::skip]
     assert_alt_err!(
         with_macro_trailing_comma(1),
-        "error1: example description a"
+        concat!(
+            "error1\n",
+            "\n",
+            "description:\n",
+            "  example description a",
+        )
     );
+    #[rustfmt::skip]
     assert_alt_err!(
         with_macro_trailing_comma(2),
-        "error2: example description b"
+        concat!(
+            "error2\n",
+            "\n",
+            "description:\n",
+            "  example description b",
+        )
     );
+    #[rustfmt::skip]
     assert_alt_err!(
         with_macro_trailing_comma(3),
-        "error3: example description c"
+        concat!(
+            "error3\n",
+            "\n",
+            "description:\n",
+            "  example description c",
+        )
     );
 
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
     // WITHOUT_MACRO
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-    assert_err!(without_macro(1), "error1: example description a");
-    assert_err!(without_macro(2), "error2: example description b");
-    assert_err!(without_macro(3), "error3: example description c");
+    #[rustfmt::skip]
+    assert_err!(
+        without_macro(1),
+        concat!(
+            "error1\n",
+            "\n",
+            "description:\n",
+            "  example description a",
+        )
+    );
+    #[rustfmt::skip]
+    assert_err!(
+        without_macro(2),
+        concat!(
+            "error2\n",
+            "\n",
+            "description:\n",
+            "  example description b",
+        )
+    );
+    #[rustfmt::skip]
+    assert_err!(
+        without_macro(3),
+        concat!(
+            "error3\n",
+            "\n",
+            "description:\n",
+            "  example description c",
+        )
+    );
 
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
     // WITHOUT_MACRO (ALTERNATE)
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-    assert_alt_err!(without_macro(1), "error1: example description a");
-    assert_alt_err!(without_macro(2), "error2: example description b");
-    assert_alt_err!(without_macro(3), "error3: example description c");
+    #[rustfmt::skip]
+    assert_alt_err!(
+        without_macro(1),
+        concat!(
+            "error1\n",
+            "\n",
+            "description:\n",
+            "  example description a",
+        )
+    );
+    #[rustfmt::skip]
+    assert_alt_err!(
+        without_macro(2),
+        concat!(
+            "error2\n",
+            "\n",
+            "description:\n",
+            "  example description b",
+        )
+    );
+    #[rustfmt::skip]
+    assert_alt_err!(
+        without_macro(3),
+        concat!(
+            "error3\n",
+            "\n",
+            "description:\n",
+            "  example description c",
+        )
+    );
 }
 
 // -----------------------------------------------------------------------------
@@ -417,62 +705,206 @@ fn display_with_context_multi() {
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
     // WITH_MACRO
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-    assert_err!(with_macro(1), "error1: example description a");
-    assert_err!(with_macro(2), "error2: example description b");
-    assert_err!(with_macro(3), "error3: example description c");
+    #[rustfmt::skip]
+    assert_err!(
+        with_macro(1),
+        concat!(
+            "error1\n",
+            "\n",
+            "description:\n",
+            "  example description a",
+        )
+    );
+    #[rustfmt::skip]
+    assert_err!(
+        with_macro(2),
+        concat!(
+            "error2\n",
+            "\n",
+            "description:\n",
+            "  example description b",
+        )
+    );
+    #[rustfmt::skip]
+    assert_err!(
+        with_macro(3),
+        concat!(
+            "error3\n",
+            "\n",
+            "description:\n",
+            "  example description c",
+        )
+    );
 
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
     // WITH_MACRO (ALTERNATE)
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-    assert_alt_err!(with_macro(1), "error1: example description a");
-    assert_alt_err!(with_macro(2), "error2: example description b");
-    assert_alt_err!(with_macro(3), "error3: example description c");
+    #[rustfmt::skip]
+    assert_alt_err!(
+        with_macro(1),
+        concat!(
+            "error1\n",
+            "\n",
+            "description:\n",
+            "  example description a",
+        )
+    );
+    #[rustfmt::skip]
+    assert_alt_err!(
+        with_macro(2),
+        concat!(
+            "error2\n",
+            "\n",
+            "description:\n",
+            "  example description b",
+        )
+    );
+    #[rustfmt::skip]
+    assert_alt_err!(
+        with_macro(3),
+        concat!(
+            "error3\n",
+            "\n",
+            "description:\n",
+            "  example description c",
+        )
+    );
 
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
     // WITH_MACRO_TRAILING_COMMA
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+    #[rustfmt::skip]
     assert_err!(
         with_macro_trailing_comma(1),
-        "error1: example description a"
+        concat!(
+            "error1\n",
+            "\n",
+            "description:\n",
+            "  example description a",
+        )
     );
+    #[rustfmt::skip]
     assert_err!(
         with_macro_trailing_comma(2),
-        "error2: example description b"
+        concat!(
+            "error2\n",
+            "\n",
+            "description:\n",
+            "  example description b",
+        )
     );
+    #[rustfmt::skip]
     assert_err!(
         with_macro_trailing_comma(3),
-        "error3: example description c"
+        concat!(
+            "error3\n",
+            "\n",
+            "description:\n",
+            "  example description c",
+        )
     );
 
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
     // WITH_MACRO_TRAILING_COMMA (ALTERNATE)
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+    #[rustfmt::skip]
     assert_alt_err!(
         with_macro_trailing_comma(1),
-        "error1: example description a"
+        concat!(
+            "error1\n",
+            "\n",
+            "description:\n",
+            "  example description a",
+        )
     );
+    #[rustfmt::skip]
     assert_alt_err!(
         with_macro_trailing_comma(2),
-        "error2: example description b"
+        concat!(
+            "error2\n",
+            "\n",
+            "description:\n",
+            "  example description b",
+        )
     );
+    #[rustfmt::skip]
     assert_alt_err!(
         with_macro_trailing_comma(3),
-        "error3: example description c"
+        concat!(
+            "error3\n",
+            "\n",
+            "description:\n",
+            "  example description c",
+        )
     );
 
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
     // WITHOUT_MACRO
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-    assert_err!(without_macro(1), "error1: example description a");
-    assert_err!(without_macro(2), "error2: example description b");
-    assert_err!(without_macro(3), "error3: example description c");
+    #[rustfmt::skip]
+    assert_err!(
+        without_macro(1),
+        concat!(
+            "error1\n",
+            "\n",
+            "description:\n",
+            "  example description a",
+        )
+    );
+    #[rustfmt::skip]
+    assert_err!(
+        without_macro(2),
+        concat!(
+            "error2\n",
+            "\n",
+            "description:\n",
+            "  example description b",
+        )
+    );
+    #[rustfmt::skip]
+    assert_err!(
+        without_macro(3),
+        concat!(
+            "error3\n",
+            "\n",
+            "description:\n",
+            "  example description c",
+        )
+    );
 
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
     // WITHOUT_MACRO (ALTERNATE)
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-    assert_alt_err!(without_macro(1), "error1: example description a");
-    assert_alt_err!(without_macro(2), "error2: example description b");
-    assert_alt_err!(without_macro(3), "error3: example description c");
+    #[rustfmt::skip]
+    assert_alt_err!(
+        without_macro(1),
+        concat!(
+            "error1\n",
+            "\n",
+            "description:\n",
+            "  example description a",
+        )
+    );
+    #[rustfmt::skip]
+    assert_alt_err!(
+        without_macro(2),
+        concat!(
+            "error2\n",
+            "\n",
+            "description:\n",
+            "  example description b",
+        )
+    );
+    #[rustfmt::skip]
+    assert_alt_err!(
+        without_macro(3),
+        concat!(
+            "error3\n",
+            "\n",
+            "description:\n",
+            "  example description c",
+        )
+    );
 }
 
 // -----------------------------------------------------------------------------

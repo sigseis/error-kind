@@ -163,32 +163,104 @@ fn with_description() {
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
     // WITH_MACRO
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-    assert_both_err!(with_macro(1), "error1: example description a");
-    assert_both_err!(with_macro(2), "error2: example description b");
-    assert_both_err!(with_macro(3), "error3: example description c");
+    #[rustfmt::skip]
+    assert_both_err!(
+        with_macro(1),
+        concat!(
+            "error1\n",
+            "\n",
+            "description:\n",
+            "  example description a",
+        ),
+    );
+    #[rustfmt::skip]
+    assert_both_err!(
+        with_macro(2),
+        concat!(
+            "error2\n",
+            "\n",
+            "description:\n",
+            "  example description b",
+        ),
+    );
+    #[rustfmt::skip]
+    assert_both_err!(
+        with_macro(3),
+        concat!(
+            "error3\n",
+            "\n",
+            "description:\n",
+            "  example description c",
+        ),
+    );
 
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
     // WITH_MACRO_TRAILING_COMMA
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+    #[rustfmt::skip]
     assert_both_err!(
         with_macro_trailing_comma(1),
-        "error1: example description a",
+        concat!(
+            "error1\n",
+            "\n",
+            "description:\n",
+            "  example description a",
+        ),
     );
+    #[rustfmt::skip]
     assert_both_err!(
         with_macro_trailing_comma(2),
-        "error2: example description b",
+        concat!(
+            "error2\n",
+            "\n",
+            "description:\n",
+            "  example description b",
+        ),
     );
+    #[rustfmt::skip]
     assert_both_err!(
         with_macro_trailing_comma(3),
-        "error3: example description c",
+        concat!(
+            "error3\n",
+            "\n",
+            "description:\n",
+            "  example description c",
+        ),
     );
 
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
     // WITHOUT_MACRO
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-    assert_both_err!(without_macro(1), "error1: example description a");
-    assert_both_err!(without_macro(2), "error2: example description b");
-    assert_both_err!(without_macro(3), "error3: example description c");
+    #[rustfmt::skip]
+    assert_both_err!(
+        without_macro(1),
+        concat!(
+            "error1\n",
+            "\n",
+            "description:\n",
+            "  example description a",
+        ),
+    );
+    #[rustfmt::skip]
+    assert_both_err!(
+        without_macro(2),
+        concat!(
+            "error2\n",
+            "\n",
+            "description:\n",
+            "  example description b",
+        ),
+    );
+    #[rustfmt::skip]
+    assert_both_err!(
+        without_macro(3),
+        concat!(
+            "error3\n",
+            "\n",
+            "description:\n",
+            "  example description c",
+        ),
+    );
 }
 
 // -----------------------------------------------------------------------------
@@ -274,32 +346,104 @@ fn with_formatted_description() {
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
     // WITH_MACRO
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-    assert_both_err!(with_macro(1), "error1: example description a: idx=1");
-    assert_both_err!(with_macro(2), "error2: example description b: idx=2");
-    assert_both_err!(with_macro(3), "error3: example description c: idx=3");
+    #[rustfmt::skip]
+    assert_both_err!(
+        with_macro(1),
+        concat!(
+            "error1\n",
+            "\n",
+            "description:\n",
+            "  example description a: idx=1",
+        ),
+    );
+    #[rustfmt::skip]
+    assert_both_err!(
+        with_macro(2),
+        concat!(
+            "error2\n",
+            "\n",
+            "description:\n",
+            "  example description b: idx=2",
+        ),
+    );
+    #[rustfmt::skip]
+    assert_both_err!(
+        with_macro(3),
+        concat!(
+            "error3\n",
+            "\n",
+            "description:\n",
+            "  example description c: idx=3",
+        ),
+    );
 
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
     // WITH_MACRO_EXTRA_ARGS
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+    #[rustfmt::skip]
     assert_both_err!(
         with_macro_extra_args(1),
-        "error1: example description a: idx=1",
+        concat!(
+            "error1\n",
+            "\n",
+            "description:\n",
+            "  example description a: idx=1",
+        ),
     );
+    #[rustfmt::skip]
     assert_both_err!(
         with_macro_extra_args(2),
-        "error2: example description b: idx=2",
+        concat!(
+            "error2\n",
+            "\n",
+            "description:\n",
+            "  example description b: idx=2",
+        ),
     );
+    #[rustfmt::skip]
     assert_both_err!(
         with_macro_extra_args(3),
-        "error3: example description c: idx=3",
+        concat!(
+            "error3\n",
+            "\n",
+            "description:\n",
+            "  example description c: idx=3",
+        ),
     );
 
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
     // WITHOUT_MACRO
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-    assert_both_err!(without_macro(1), "error1: example description a: idx=1");
-    assert_both_err!(without_macro(2), "error2: example description b: idx=2");
-    assert_both_err!(without_macro(3), "error3: example description c: idx=3");
+    #[rustfmt::skip]
+    assert_both_err!(
+        without_macro(1),
+        concat!(
+            "error1\n",
+            "\n",
+            "description:\n",
+            "  example description a: idx=1",
+        ),
+    );
+    #[rustfmt::skip]
+    assert_both_err!(
+        without_macro(2),
+        concat!(
+            "error2\n",
+            "\n",
+            "description:\n",
+            "  example description b: idx=2",
+        ),
+    );
+    #[rustfmt::skip]
+    assert_both_err!(
+        without_macro(3),
+        concat!(
+            "error3\n",
+            "\n",
+            "description:\n",
+            "  example description c: idx=3",
+        ),
+    );
 }
 
 // -----------------------------------------------------------------------------
@@ -390,32 +534,104 @@ fn with_error_context() {
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
     // WITH_MACRO
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-    assert_both_err!(with_macro(1), "error1: example description a: idx=1");
-    assert_both_err!(with_macro(2), "error2: example description b: idx=2");
-    assert_both_err!(with_macro(3), "error3: example description c: idx=3");
+    #[rustfmt::skip]
+    assert_both_err!(
+        with_macro(1),
+        concat!(
+            "error1\n",
+            "\n",
+            "description:\n",
+            "  example description a: idx=1",
+        ),
+    );
+    #[rustfmt::skip]
+    assert_both_err!(
+        with_macro(2),
+        concat!(
+            "error2\n",
+            "\n",
+            "description:\n",
+            "  example description b: idx=2",
+        ),
+    );
+    #[rustfmt::skip]
+    assert_both_err!(
+        with_macro(3),
+        concat!(
+            "error3\n",
+            "\n",
+            "description:\n",
+            "  example description c: idx=3",
+        ),
+    );
 
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
     // WITH_MACRO_EXTRA_ARGS
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+    #[rustfmt::skip]
     assert_both_err!(
         with_macro_extra_args(1),
-        "error1: example description a: idx=1",
+        concat!(
+            "error1\n",
+            "\n",
+            "description:\n",
+            "  example description a: idx=1",
+        ),
     );
+    #[rustfmt::skip]
     assert_both_err!(
         with_macro_extra_args(2),
-        "error2: example description b: idx=2",
+        concat!(
+            "error2\n",
+            "\n",
+            "description:\n",
+            "  example description b: idx=2",
+        ),
     );
+    #[rustfmt::skip]
     assert_both_err!(
         with_macro_extra_args(3),
-        "error3: example description c: idx=3",
+        concat!(
+            "error3\n",
+            "\n",
+            "description:\n",
+            "  example description c: idx=3",
+        ),
     );
 
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
     // WITHOUT_MACRO
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-    assert_both_err!(without_macro(1), "error1: example description a: idx=1");
-    assert_both_err!(without_macro(2), "error2: example description b: idx=2");
-    assert_both_err!(without_macro(3), "error3: example description c: idx=3");
+    #[rustfmt::skip]
+    assert_both_err!(
+        without_macro(1),
+        concat!(
+            "error1\n",
+            "\n",
+            "description:\n",
+            "  example description a: idx=1",
+        ),
+    );
+    #[rustfmt::skip]
+    assert_both_err!(
+        without_macro(2),
+        concat!(
+            "error2\n",
+            "\n",
+            "description:\n",
+            "  example description b: idx=2",
+        ),
+    );
+    #[rustfmt::skip]
+    assert_both_err!(
+        without_macro(3),
+        concat!(
+            "error3\n",
+            "\n",
+            "description:\n",
+            "  example description c: idx=3",
+        ),
+    );
 }
 
 // -----------------------------------------------------------------------------
@@ -506,30 +722,102 @@ fn with_formatted_error_context() {
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
     // WITH_MACRO
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-    assert_both_err!(with_macro(1), "error1: example description a: idx=1");
-    assert_both_err!(with_macro(2), "error2: example description b: idx=2");
-    assert_both_err!(with_macro(3), "error3: example description c: idx=3");
+    #[rustfmt::skip]
+    assert_both_err!(
+        with_macro(1),
+        concat!(
+            "error1\n",
+            "\n",
+            "description:\n",
+            "  example description a: idx=1",
+        ),
+    );
+    #[rustfmt::skip]
+    assert_both_err!(
+        with_macro(2),
+        concat!(
+            "error2\n",
+            "\n",
+            "description:\n",
+            "  example description b: idx=2",
+        ),
+    );
+    #[rustfmt::skip]
+    assert_both_err!(
+        with_macro(3),
+        concat!(
+            "error3\n",
+            "\n",
+            "description:\n",
+            "  example description c: idx=3",
+        ),
+    );
 
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
     // WITH_MACRO_EXTRA_ARGS
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+    #[rustfmt::skip]
     assert_both_err!(
         with_macro_extra_args(1),
-        "error1: example description a: idx=1",
+        concat!(
+            "error1\n",
+            "\n",
+            "description:\n",
+            "  example description a: idx=1",
+        ),
     );
+    #[rustfmt::skip]
     assert_both_err!(
         with_macro_extra_args(2),
-        "error2: example description b: idx=2",
+        concat!(
+            "error2\n",
+            "\n",
+            "description:\n",
+            "  example description b: idx=2",
+        ),
     );
+    #[rustfmt::skip]
     assert_both_err!(
         with_macro_extra_args(3),
-        "error3: example description c: idx=3",
+        concat!(
+            "error3\n",
+            "\n",
+            "description:\n",
+            "  example description c: idx=3",
+        ),
     );
 
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
     // WITHOUT_MACRO
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-    assert_both_err!(without_macro(1), "error1: example description a: idx=1");
-    assert_both_err!(without_macro(2), "error2: example description b: idx=2");
-    assert_both_err!(without_macro(3), "error3: example description c: idx=3");
+    #[rustfmt::skip]
+    assert_both_err!(
+        without_macro(1),
+        concat!(
+            "error1\n",
+            "\n",
+            "description:\n",
+            "  example description a: idx=1",
+        ),
+    );
+    #[rustfmt::skip]
+    assert_both_err!(
+        without_macro(2),
+        concat!(
+            "error2\n",
+            "\n",
+            "description:\n",
+            "  example description b: idx=2",
+        ),
+    );
+    #[rustfmt::skip]
+    assert_both_err!(
+        without_macro(3),
+        concat!(
+            "error3\n",
+            "\n",
+            "description:\n",
+            "  example description c: idx=3",
+        ),
+    );
 }

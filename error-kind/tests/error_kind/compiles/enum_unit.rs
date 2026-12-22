@@ -12,10 +12,10 @@ use error_kind::ErrorKind;
 // -----------------------------------------------------------------------------
 #[derive(Copy, Clone, Debug, ErrorKind, Eq, Hash, Ord, PartialEq, PartialOrd)]
 enum ErrorKinds {
-    ExampleKind1_2_3Variant,
-    EXAMPLEKind4_5_6variant,
+    ExampleVariantA,
+    ExampleVariantB,
     #[error("change the error text")]
-    ExampleKind7_8_9Variant,
+    ExampleVariantC,
 }
 
 // =============================================================================
@@ -26,15 +26,15 @@ enum ErrorKinds {
 #[test]
 fn display() {
     assert_eq!(
-        format!("{}", ErrorKinds::ExampleKind1_2_3Variant),
-        "example kind1 2 3 variant",
+        format!("{}", ErrorKinds::ExampleVariantA),
+        "example variant a",
     );
     assert_eq!(
-        format!("{}", ErrorKinds::EXAMPLEKind4_5_6variant),
-        "example kind4 5 6variant",
+        format!("{}", ErrorKinds::ExampleVariantB),
+        "example variant b",
     );
     assert_eq!(
-        format!("{}", ErrorKinds::ExampleKind7_8_9Variant),
+        format!("{}", ErrorKinds::ExampleVariantC),
         "change the error text",
     );
 }

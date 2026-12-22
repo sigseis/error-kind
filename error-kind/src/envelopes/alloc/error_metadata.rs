@@ -57,25 +57,28 @@ impl ErrorMetadata {
     #[track_caller]
     #[inline]
     pub fn write_metadata(&self, f: &mut Formatter<'_>) -> core::fmt::Result {
-        if !self.description.is_empty() {
-            write!(f, ": {}", self.description)?;
-        }
         if f.alternate()
             && let Some(location) = self.location
         {
             write!(f, "\n  at {}", location)?;
         }
+        if !self.description.is_empty() {
+            write!(f, "\n\ndescription:")?;
+            for line in self.description.lines() {
+                write!(f, "\n  {line}")?;
+            }
+        }
         if !self.context.is_empty() {
             let mut contexts = self.context.iter().peekable();
-            write!(f, "\n  with context")?;
+            write!(f, "\n\nwith context:")?;
             while let Some(context) = contexts.next() {
                 let (start, next) = match contexts.peek() {
                     Some(_) => ("├─", "│"),
                     None => ("╰─", " "),
                 };
-                write!(f, "\n  {start} {}", context.data)?;
+                write!(f, "\n{start} {}", context.data)?;
                 if f.alternate() {
-                    write!(f, "\n  {next}    at {}", context.location)?;
+                    write!(f, "\n{next}  at {}", context.location)?;
                 }
             }
         }
@@ -83,7 +86,7 @@ impl ErrorMetadata {
         if f.alternate()
             && let Some(backtrace) = &self.backtrace
         {
-            write!(f, "\n  with backtrace")?;
+            write!(f, "\n\nwith backtrace:")?;
             write!(f, "\n{:#}", backtrace)?;
         }
         Ok(())

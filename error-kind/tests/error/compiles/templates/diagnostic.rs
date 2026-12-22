@@ -270,9 +270,36 @@ fn display_with_description() {
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
     // WITH_MACRO
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-    assert_err!(with_macro(1), "error1: example description a");
-    assert_err!(with_macro(2), "error2: example description b");
-    assert_err!(with_macro(3), "error3: example description c");
+    #[rustfmt::skip]
+    assert_err!(
+        with_macro(1),
+        concat!(
+            "error1\n",
+            "\n",
+            "description:\n",
+            "  example description a",
+        )
+    );
+    #[rustfmt::skip]
+    assert_err!(
+        with_macro(2),
+        concat!(
+            "error2\n",
+            "\n",
+            "description:\n",
+            "  example description b",
+        )
+    );
+    #[rustfmt::skip]
+    assert_err!(
+        with_macro(3),
+        concat!(
+            "error3\n",
+            "\n",
+            "description:\n",
+            "  example description c",
+        )
+    );
 
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
     // WITH_MACRO (ALTERNATE)
@@ -281,8 +308,11 @@ fn display_with_description() {
     assert_alt_err!(
         with_macro(1),
         concat!(
-            "error1: example description a\n",
-            "  at {file}:{line}:22",
+            "error1\n",
+            "  at {file}:{line}:22\n",
+            "\n",
+            "description:\n",
+            "  example description a",
         ),
         file = file!(),
         line = WITH_MACRO_LINE + WITH_MACRO_OFFSET * 0,
@@ -291,8 +321,11 @@ fn display_with_description() {
     assert_alt_err!(
         with_macro(2),
         concat!(
-            "error2: example description b\n",
-            "  at {file}:{line}:22",
+            "error2\n",
+            "  at {file}:{line}:22\n",
+            "\n",
+            "description:\n",
+            "  example description b",
         ),
         file = file!(),
         line = WITH_MACRO_LINE + WITH_MACRO_OFFSET * 1,
@@ -301,8 +334,11 @@ fn display_with_description() {
     assert_alt_err!(
         with_macro(3),
         concat!(
-            "error3: example description c\n",
-            "  at {file}:{line}:22",
+            "error3\n",
+            "  at {file}:{line}:22\n",
+            "\n",
+            "description:\n",
+            "  example description c",
         ),
         file = file!(),
         line = WITH_MACRO_LINE + WITH_MACRO_OFFSET * 2,
@@ -311,17 +347,35 @@ fn display_with_description() {
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
     // WITH_MACRO_TRAILING_COMMA
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+    #[rustfmt::skip]
     assert_err!(
         with_macro_trailing_comma(1),
-        "error1: example description a"
+        concat!(
+            "error1\n",
+            "\n",
+            "description:\n",
+            "  example description a",
+        )
     );
+    #[rustfmt::skip]
     assert_err!(
         with_macro_trailing_comma(2),
-        "error2: example description b"
+        concat!(
+            "error2\n",
+            "\n",
+            "description:\n",
+            "  example description b",
+        )
     );
+    #[rustfmt::skip]
     assert_err!(
         with_macro_trailing_comma(3),
-        "error3: example description c"
+        concat!(
+            "error3\n",
+            "\n",
+            "description:\n",
+            "  example description c",
+        )
     );
 
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -331,8 +385,11 @@ fn display_with_description() {
     assert_alt_err!(
         with_macro_trailing_comma(1),
         concat!(
-            "error1: example description a\n",
-            "  at {file}:{line}:22",
+            "error1\n",
+            "  at {file}:{line}:22\n",
+            "\n",
+            "description:\n",
+            "  example description a",
         ),
         file = file!(),
         line = WITH_MACRO_TRAILING_COMMA_LINE + WITH_MACRO_TRAILING_COMMA_OFFSET * 0,
@@ -341,8 +398,11 @@ fn display_with_description() {
     assert_alt_err!(
         with_macro_trailing_comma(2),
         concat!(
-            "error2: example description b\n",
-            "  at {file}:{line}:22",
+            "error2\n",
+            "  at {file}:{line}:22\n",
+            "\n",
+            "description:\n",
+            "  example description b",
         ),
         file = file!(),
         line = WITH_MACRO_TRAILING_COMMA_LINE + WITH_MACRO_TRAILING_COMMA_OFFSET * 1,
@@ -351,8 +411,11 @@ fn display_with_description() {
     assert_alt_err!(
         with_macro_trailing_comma(3),
         concat!(
-            "error3: example description c\n",
-            "  at {file}:{line}:22",
+            "error3\n",
+            "  at {file}:{line}:22\n",
+            "\n",
+            "description:\n",
+            "  example description c",
         ),
         file = file!(),
         line = WITH_MACRO_TRAILING_COMMA_LINE + WITH_MACRO_TRAILING_COMMA_OFFSET * 2,
@@ -361,9 +424,36 @@ fn display_with_description() {
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
     // WITHOUT_MACRO
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-    assert_err!(without_macro(1), "error1: example description a");
-    assert_err!(without_macro(2), "error2: example description b");
-    assert_err!(without_macro(3), "error3: example description c");
+    #[rustfmt::skip]
+    assert_err!(
+        without_macro(1),
+        concat!(
+            "error1\n",
+            "\n",
+            "description:\n",
+            "  example description a",
+        )
+    );
+    #[rustfmt::skip]
+    assert_err!(
+        without_macro(2),
+        concat!(
+            "error2\n",
+            "\n",
+            "description:\n",
+            "  example description b",
+        )
+    );
+    #[rustfmt::skip]
+    assert_err!(
+        without_macro(3),
+        concat!(
+            "error3\n",
+            "\n",
+            "description:\n",
+            "  example description c",
+        )
+    );
 
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
     // WITHOUT_MACRO (ALTERNATE)
@@ -372,8 +462,11 @@ fn display_with_description() {
     assert_alt_err!(
         without_macro(1),
         concat!(
-            "error1: example description a\n",
-            "  at {file}:{line}:22",
+            "error1\n",
+            "  at {file}:{line}:22\n",
+            "\n",
+            "description:\n",
+            "  example description a",
         ),
         file = file!(),
         line = WITHOUT_MACRO_LINE + WITHOUT_MACRO_OFFSET * 0,
@@ -382,8 +475,11 @@ fn display_with_description() {
     assert_alt_err!(
         without_macro(2),
         concat!(
-            "error2: example description b\n",
-            "  at {file}:{line}:22",
+            "error2\n",
+            "  at {file}:{line}:22\n",
+            "\n",
+            "description:\n",
+            "  example description b",
         ),
         file = file!(),
         line = WITHOUT_MACRO_LINE + WITHOUT_MACRO_OFFSET * 1,
@@ -392,8 +488,11 @@ fn display_with_description() {
     assert_alt_err!(
         without_macro(3),
         concat!(
-            "error3: example description c\n",
-            "  at {file}:{line}:22",
+            "error3\n",
+            "  at {file}:{line}:22\n",
+            "\n",
+            "description:\n",
+            "  example description c",
         ),
         file = file!(),
         line = WITHOUT_MACRO_LINE + WITHOUT_MACRO_OFFSET * 2,
@@ -484,27 +583,39 @@ fn display_with_context() {
     assert_err!(
         with_macro(1),
         concat!(
-            "error1: example description a\n",
-            "  with context\n",
-            "  ╰─ additional error context",
+            "error1\n",
+            "\n",
+            "description:\n",
+            "  example description a\n",
+            "\n",
+            "with context:\n",
+            "╰─ additional error context",
         )
     );
     #[rustfmt::skip]
     assert_err!(
         with_macro(2),
         concat!(
-            "error2: example description b\n",
-            "  with context\n",
-            "  ╰─ additional error context",
+            "error2\n",
+            "\n",
+            "description:\n",
+            "  example description b\n",
+            "\n",
+            "with context:\n",
+            "╰─ additional error context",
         )
     );
     #[rustfmt::skip]
     assert_err!(
         with_macro(3),
         concat!(
-            "error3: example description c\n",
-            "  with context\n",
-            "  ╰─ additional error context",
+            "error3\n",
+            "\n",
+            "description:\n",
+            "  example description c\n",
+            "\n",
+            "with context:\n",
+            "╰─ additional error context",
         )
     );
 
@@ -515,11 +626,15 @@ fn display_with_context() {
     assert_alt_err!(
         with_macro(1),
         concat!(
-            "error1: example description a\n",
+            "error1\n",
             "  at {file}:{line}:22\n",
-            "  with context\n",
-            "  ╰─ additional error context\n",
-            "       at {file}:{context_line}:5",
+            "\n",
+            "description:\n",
+            "  example description a\n",
+            "\n",
+            "with context:\n",
+            "╰─ additional error context\n",
+            "   at {file}:{context_line}:5",
         ),
         file = file!(),
         line = WITH_MACRO_LINE + WITH_MACRO_OFFSET * 0,
@@ -529,11 +644,15 @@ fn display_with_context() {
     assert_alt_err!(
         with_macro(2),
         concat!(
-            "error2: example description b\n",
+            "error2\n",
             "  at {file}:{line}:22\n",
-            "  with context\n",
-            "  ╰─ additional error context\n",
-            "       at {file}:{context_line}:5",
+            "\n",
+            "description:\n",
+            "  example description b\n",
+            "\n",
+            "with context:\n",
+            "╰─ additional error context\n",
+            "   at {file}:{context_line}:5",
         ),
         file = file!(),
         line = WITH_MACRO_LINE + WITH_MACRO_OFFSET * 1,
@@ -543,11 +662,15 @@ fn display_with_context() {
     assert_alt_err!(
         with_macro(3),
         concat!(
-            "error3: example description c\n",
+            "error3\n",
             "  at {file}:{line}:22\n",
-            "  with context\n",
-            "  ╰─ additional error context\n",
-            "       at {file}:{context_line}:5",
+            "\n",
+            "description:\n",
+            "  example description c\n",
+            "\n",
+            "with context:\n",
+            "╰─ additional error context\n",
+            "   at {file}:{context_line}:5",
         ),
         file = file!(),
         line = WITH_MACRO_LINE + WITH_MACRO_OFFSET * 2,
@@ -561,27 +684,39 @@ fn display_with_context() {
     assert_err!(
         with_macro_trailing_comma(1),
         concat!(
-            "error1: example description a\n",
-            "  with context\n",
-            "  ╰─ additional error context",
+            "error1\n",
+            "\n",
+            "description:\n",
+            "  example description a\n",
+            "\n",
+            "with context:\n",
+            "╰─ additional error context",
         )
     );
     #[rustfmt::skip]
     assert_err!(
         with_macro_trailing_comma(2),
         concat!(
-            "error2: example description b\n",
-            "  with context\n",
-            "  ╰─ additional error context",
+            "error2\n",
+            "\n",
+            "description:\n",
+            "  example description b\n",
+            "\n",
+            "with context:\n",
+            "╰─ additional error context",
         )
     );
     #[rustfmt::skip]
     assert_err!(
         with_macro_trailing_comma(3),
         concat!(
-            "error3: example description c\n",
-            "  with context\n",
-            "  ╰─ additional error context",
+            "error3\n",
+            "\n",
+            "description:\n",
+            "  example description c\n",
+            "\n",
+            "with context:\n",
+            "╰─ additional error context",
         )
     );
 
@@ -592,11 +727,15 @@ fn display_with_context() {
     assert_alt_err!(
         with_macro_trailing_comma(1),
         concat!(
-            "error1: example description a\n",
+            "error1\n",
             "  at {file}:{line}:22\n",
-            "  with context\n",
-            "  ╰─ additional error context\n",
-            "       at {file}:{context_line}:5",
+            "\n",
+            "description:\n",
+            "  example description a\n",
+            "\n",
+            "with context:\n",
+            "╰─ additional error context\n",
+            "   at {file}:{context_line}:5",
         ),
         file = file!(),
         line = WITH_MACRO_TRAILING_COMMA_LINE + WITH_MACRO_TRAILING_COMMA_OFFSET * 0,
@@ -606,11 +745,15 @@ fn display_with_context() {
     assert_alt_err!(
         with_macro_trailing_comma(2),
         concat!(
-            "error2: example description b\n",
+            "error2\n",
             "  at {file}:{line}:22\n",
-            "  with context\n",
-            "  ╰─ additional error context\n",
-            "       at {file}:{context_line}:5",
+            "\n",
+            "description:\n",
+            "  example description b\n",
+            "\n",
+            "with context:\n",
+            "╰─ additional error context\n",
+            "   at {file}:{context_line}:5",
         ),
         file = file!(),
         line = WITH_MACRO_TRAILING_COMMA_LINE + WITH_MACRO_TRAILING_COMMA_OFFSET * 1,
@@ -620,11 +763,15 @@ fn display_with_context() {
     assert_alt_err!(
         with_macro_trailing_comma(3),
         concat!(
-            "error3: example description c\n",
+            "error3\n",
             "  at {file}:{line}:22\n",
-            "  with context\n",
-            "  ╰─ additional error context\n",
-            "       at {file}:{context_line}:5",
+            "\n",
+            "description:\n",
+            "  example description c\n",
+            "\n",
+            "with context:\n",
+            "╰─ additional error context\n",
+            "   at {file}:{context_line}:5",
         ),
         file = file!(),
         line = WITH_MACRO_TRAILING_COMMA_LINE + WITH_MACRO_TRAILING_COMMA_OFFSET * 2,
@@ -638,27 +785,39 @@ fn display_with_context() {
     assert_err!(
         without_macro(1),
         concat!(
-            "error1: example description a\n",
-            "  with context\n",
-            "  ╰─ additional error context",
+            "error1\n",
+            "\n",
+            "description:\n",
+            "  example description a\n",
+            "\n",
+            "with context:\n",
+            "╰─ additional error context",
         )
     );
     #[rustfmt::skip]
     assert_err!(
         without_macro(2),
         concat!(
-            "error2: example description b\n",
-            "  with context\n",
-            "  ╰─ additional error context",
+            "error2\n",
+            "\n",
+            "description:\n",
+            "  example description b\n",
+            "\n",
+            "with context:\n",
+            "╰─ additional error context",
         )
     );
     #[rustfmt::skip]
     assert_err!(
         without_macro(3),
         concat!(
-            "error3: example description c\n",
-            "  with context\n",
-            "  ╰─ additional error context",
+            "error3\n",
+            "\n",
+            "description:\n",
+            "  example description c\n",
+            "\n",
+            "with context:\n",
+            "╰─ additional error context",
         )
     );
 
@@ -669,11 +828,15 @@ fn display_with_context() {
     assert_alt_err!(
         without_macro(1),
         concat!(
-            "error1: example description a\n",
+            "error1\n",
             "  at {file}:{line}:22\n",
-            "  with context\n",
-            "  ╰─ additional error context\n",
-            "       at {file}:{context_line}:14",
+            "\n",
+            "description:\n",
+            "  example description a\n",
+            "\n",
+            "with context:\n",
+            "╰─ additional error context\n",
+            "   at {file}:{context_line}:14",
         ),
         file = file!(),
         line = WITHOUT_MACRO_LINE + WITHOUT_MACRO_OFFSET * 0,
@@ -683,11 +846,15 @@ fn display_with_context() {
     assert_alt_err!(
         without_macro(2),
         concat!(
-            "error2: example description b\n",
+            "error2\n",
             "  at {file}:{line}:22\n",
-            "  with context\n",
-            "  ╰─ additional error context\n",
-            "       at {file}:{context_line}:14",
+            "\n",
+            "description:\n",
+            "  example description b\n",
+            "\n",
+            "with context:\n",
+            "╰─ additional error context\n",
+            "   at {file}:{context_line}:14",
         ),
         file = file!(),
         line = WITHOUT_MACRO_LINE + WITHOUT_MACRO_OFFSET * 1,
@@ -697,11 +864,15 @@ fn display_with_context() {
     assert_alt_err!(
         without_macro(3),
         concat!(
-            "error3: example description c\n",
+            "error3\n",
             "  at {file}:{line}:22\n",
-            "  with context\n",
-            "  ╰─ additional error context\n",
-            "       at {file}:{context_line}:14",
+            "\n",
+            "description:\n",
+            "  example description c\n",
+            "\n",
+            "with context:\n",
+            "╰─ additional error context\n",
+            "   at {file}:{context_line}:14",
         ),
         file = file!(),
         line = WITHOUT_MACRO_LINE + WITHOUT_MACRO_OFFSET * 2,
@@ -781,27 +952,39 @@ fn display_with_context_multi() {
     assert_err!(
         with_macro(1),
         concat!(
-            "error1: example description a\n",
-            "  with context\n",
-            "  ╰─ with_macro failure",
+            "error1\n",
+            "\n",
+            "description:\n",
+            "  example description a\n",
+            "\n",
+            "with context:\n",
+            "╰─ with_macro failure",
         )
     );
     #[rustfmt::skip]
     assert_err!(
         with_macro(2),
         concat!(
-            "error2: example description b\n",
-            "  with context\n",
-            "  ╰─ with_macro failure",
+            "error2\n",
+            "\n",
+            "description:\n",
+            "  example description b\n",
+            "\n",
+            "with context:\n",
+            "╰─ with_macro failure",
         )
     );
     #[rustfmt::skip]
     assert_err!(
         with_macro(3),
         concat!(
-            "error3: example description c\n",
-            "  with context\n",
-            "  ╰─ with_macro failure",
+            "error3\n",
+            "\n",
+            "description:\n",
+            "  example description c\n",
+            "\n",
+            "with context:\n",
+            "╰─ with_macro failure",
         )
     );
 
@@ -812,11 +995,15 @@ fn display_with_context_multi() {
     assert_alt_err!(
         with_macro(1),
         concat!(
-            "error1: example description a\n",
+            "error1\n",
             "  at {file}:{line}:22\n",
-            "  with context\n",
-            "  ╰─ with_macro failure\n",
-            "       at {file}:{with_macro_line}:5",
+            "\n",
+            "description:\n",
+            "  example description a\n",
+            "\n",
+            "with context:\n",
+            "╰─ with_macro failure\n",
+            "   at {file}:{with_macro_line}:5",
         ),
         file = file!(),
         line = WITH_MACRO_LINE + WITH_MACRO_OFFSET * 0,
@@ -826,11 +1013,15 @@ fn display_with_context_multi() {
     assert_alt_err!(
         with_macro(2),
         concat!(
-            "error2: example description b\n",
+            "error2\n",
             "  at {file}:{line}:22\n",
-            "  with context\n",
-            "  ╰─ with_macro failure\n",
-            "       at {file}:{with_macro_line}:5",
+            "\n",
+            "description:\n",
+            "  example description b\n",
+            "\n",
+            "with context:\n",
+            "╰─ with_macro failure\n",
+            "   at {file}:{with_macro_line}:5",
         ),
         file = file!(),
         line = WITH_MACRO_LINE + WITH_MACRO_OFFSET * 1,
@@ -840,11 +1031,15 @@ fn display_with_context_multi() {
     assert_alt_err!(
         with_macro(3),
         concat!(
-            "error3: example description c\n",
+            "error3\n",
             "  at {file}:{line}:22\n",
-            "  with context\n",
-            "  ╰─ with_macro failure\n",
-            "       at {file}:{with_macro_line}:5",
+            "\n",
+            "description:\n",
+            "  example description c\n",
+            "\n",
+            "with context:\n",
+            "╰─ with_macro failure\n",
+            "   at {file}:{with_macro_line}:5",
         ),
         file = file!(),
         line = WITH_MACRO_LINE + WITH_MACRO_OFFSET * 2,
@@ -858,30 +1053,42 @@ fn display_with_context_multi() {
     assert_err!(
         with_macro_trailing_comma(1),
         concat!(
-            "error1: example description a\n",
-            "  with context\n",
-            "  ├─ with_macro failure\n",
-            "  ╰─ with_macro_trailing_comma failure",
+            "error1\n",
+            "\n",
+            "description:\n",
+            "  example description a\n",
+            "\n",
+            "with context:\n",
+            "├─ with_macro failure\n",
+            "╰─ with_macro_trailing_comma failure",
         )
     );
     #[rustfmt::skip]
     assert_err!(
         with_macro_trailing_comma(2),
         concat!(
-            "error2: example description b\n",
-            "  with context\n",
-            "  ├─ with_macro failure\n",
-            "  ╰─ with_macro_trailing_comma failure",
+            "error2\n",
+            "\n",
+            "description:\n",
+            "  example description b\n",
+            "\n",
+            "with context:\n",
+            "├─ with_macro failure\n",
+            "╰─ with_macro_trailing_comma failure",
         )
     );
     #[rustfmt::skip]
     assert_err!(
         with_macro_trailing_comma(3),
         concat!(
-            "error3: example description c\n",
-            "  with context\n",
-            "  ├─ with_macro failure\n",
-            "  ╰─ with_macro_trailing_comma failure",
+            "error3\n",
+            "\n",
+            "description:\n",
+            "  example description c\n",
+            "\n",
+            "with context:\n",
+            "├─ with_macro failure\n",
+            "╰─ with_macro_trailing_comma failure",
         )
     );
 
@@ -892,13 +1099,17 @@ fn display_with_context_multi() {
     assert_alt_err!(
         with_macro_trailing_comma(1),
         concat!(
-            "error1: example description a\n",
+            "error1\n",
             "  at {file}:{line}:22\n",
-            "  with context\n",
-            "  ├─ with_macro failure\n",
-            "  │    at {file}:{with_macro_line}:5\n",
-            "  ╰─ with_macro_trailing_comma failure\n",
-            "       at {file}:{with_macro_trailing_comma_line}:5",
+            "\n",
+            "description:\n",
+            "  example description a\n",
+            "\n",
+            "with context:\n",
+            "├─ with_macro failure\n",
+            "│  at {file}:{with_macro_line}:5\n",
+            "╰─ with_macro_trailing_comma failure\n",
+            "   at {file}:{with_macro_trailing_comma_line}:5",
         ),
         file = file!(),
         line = WITH_MACRO_LINE + WITH_MACRO_OFFSET * 0,
@@ -909,13 +1120,17 @@ fn display_with_context_multi() {
     assert_alt_err!(
         with_macro_trailing_comma(2),
         concat!(
-            "error2: example description b\n",
+            "error2\n",
             "  at {file}:{line}:22\n",
-            "  with context\n",
-            "  ├─ with_macro failure\n",
-            "  │    at {file}:{with_macro_line}:5\n",
-            "  ╰─ with_macro_trailing_comma failure\n",
-            "       at {file}:{with_macro_trailing_comma_line}:5",
+            "\n",
+            "description:\n",
+            "  example description b\n",
+            "\n",
+            "with context:\n",
+            "├─ with_macro failure\n",
+            "│  at {file}:{with_macro_line}:5\n",
+            "╰─ with_macro_trailing_comma failure\n",
+            "   at {file}:{with_macro_trailing_comma_line}:5",
         ),
         file = file!(),
         line = WITH_MACRO_LINE + WITH_MACRO_OFFSET * 1,
@@ -926,13 +1141,17 @@ fn display_with_context_multi() {
     assert_alt_err!(
         with_macro_trailing_comma(3),
         concat!(
-            "error3: example description c\n",
+            "error3\n",
             "  at {file}:{line}:22\n",
-            "  with context\n",
-            "  ├─ with_macro failure\n",
-            "  │    at {file}:{with_macro_line}:5\n",
-            "  ╰─ with_macro_trailing_comma failure\n",
-            "       at {file}:{with_macro_trailing_comma_line}:5",
+            "\n",
+            "description:\n",
+            "  example description c\n",
+            "\n",
+            "with context:\n",
+            "├─ with_macro failure\n",
+            "│  at {file}:{with_macro_line}:5\n",
+            "╰─ with_macro_trailing_comma failure\n",
+            "   at {file}:{with_macro_trailing_comma_line}:5",
         ),
         file = file!(),
         line = WITH_MACRO_LINE + WITH_MACRO_OFFSET * 2,
@@ -947,33 +1166,45 @@ fn display_with_context_multi() {
     assert_err!(
         without_macro(1),
         concat!(
-            "error1: example description a\n",
-            "  with context\n",
-            "  ├─ with_macro failure\n",
-            "  ├─ with_macro_trailing_comma failure\n",
-            "  ╰─ without_macro failure",
+            "error1\n",
+            "\n",
+            "description:\n",
+            "  example description a\n",
+            "\n",
+            "with context:\n",
+            "├─ with_macro failure\n",
+            "├─ with_macro_trailing_comma failure\n",
+            "╰─ without_macro failure",
         )
     );
     #[rustfmt::skip]
     assert_err!(
         without_macro(2),
         concat!(
-            "error2: example description b\n",
-            "  with context\n",
-            "  ├─ with_macro failure\n",
-            "  ├─ with_macro_trailing_comma failure\n",
-            "  ╰─ without_macro failure",
+            "error2\n",
+            "\n",
+            "description:\n",
+            "  example description b\n",
+            "\n",
+            "with context:\n",
+            "├─ with_macro failure\n",
+            "├─ with_macro_trailing_comma failure\n",
+            "╰─ without_macro failure",
         )
     );
     #[rustfmt::skip]
     assert_err!(
         without_macro(3),
         concat!(
-            "error3: example description c\n",
-            "  with context\n",
-            "  ├─ with_macro failure\n",
-            "  ├─ with_macro_trailing_comma failure\n",
-            "  ╰─ without_macro failure",
+            "error3\n",
+            "\n",
+            "description:\n",
+            "  example description c\n",
+            "\n",
+            "with context:\n",
+            "├─ with_macro failure\n",
+            "├─ with_macro_trailing_comma failure\n",
+            "╰─ without_macro failure",
         )
     );
 
@@ -984,15 +1215,19 @@ fn display_with_context_multi() {
     assert_alt_err!(
         without_macro(1),
         concat!(
-            "error1: example description a\n",
+            "error1\n",
             "  at {file}:{line}:22\n",
-            "  with context\n",
-            "  ├─ with_macro failure\n",
-            "  │    at {file}:{with_macro_line}:5\n",
-            "  ├─ with_macro_trailing_comma failure\n",
-            "  │    at {file}:{with_macro_trailing_comma_line}:5\n",
-            "  ╰─ without_macro failure\n",
-            "       at {file}:{without_macro_line}:49",
+            "\n",
+            "description:\n",
+            "  example description a\n",
+            "\n",
+            "with context:\n",
+            "├─ with_macro failure\n",
+            "│  at {file}:{with_macro_line}:5\n",
+            "├─ with_macro_trailing_comma failure\n",
+            "│  at {file}:{with_macro_trailing_comma_line}:5\n",
+            "╰─ without_macro failure\n",
+            "   at {file}:{without_macro_line}:49",
         ),
         file = file!(),
         line = WITH_MACRO_LINE + WITH_MACRO_OFFSET * 0,
@@ -1004,15 +1239,19 @@ fn display_with_context_multi() {
     assert_alt_err!(
         without_macro(2),
         concat!(
-            "error2: example description b\n",
+            "error2\n",
             "  at {file}:{line}:22\n",
-            "  with context\n",
-            "  ├─ with_macro failure\n",
-            "  │    at {file}:{with_macro_line}:5\n",
-            "  ├─ with_macro_trailing_comma failure\n",
-            "  │    at {file}:{with_macro_trailing_comma_line}:5\n",
-            "  ╰─ without_macro failure\n",
-            "       at {file}:{without_macro_line}:49",
+            "\n",
+            "description:\n",
+            "  example description b\n",
+            "\n",
+            "with context:\n",
+            "├─ with_macro failure\n",
+            "│  at {file}:{with_macro_line}:5\n",
+            "├─ with_macro_trailing_comma failure\n",
+            "│  at {file}:{with_macro_trailing_comma_line}:5\n",
+            "╰─ without_macro failure\n",
+            "   at {file}:{without_macro_line}:49",
         ),
         file = file!(),
         line = WITH_MACRO_LINE + WITH_MACRO_OFFSET * 1,
@@ -1024,15 +1263,19 @@ fn display_with_context_multi() {
     assert_alt_err!(
         without_macro(3),
         concat!(
-            "error3: example description c\n",
+            "error3\n",
             "  at {file}:{line}:22\n",
-            "  with context\n",
-            "  ├─ with_macro failure\n",
-            "  │    at {file}:{with_macro_line}:5\n",
-            "  ├─ with_macro_trailing_comma failure\n",
-            "  │    at {file}:{with_macro_trailing_comma_line}:5\n",
-            "  ╰─ without_macro failure\n",
-            "       at {file}:{without_macro_line}:49",
+            "\n",
+            "description:\n",
+            "  example description c\n",
+            "\n",
+            "with context:\n",
+            "├─ with_macro failure\n",
+            "│  at {file}:{with_macro_line}:5\n",
+            "├─ with_macro_trailing_comma failure\n",
+            "│  at {file}:{with_macro_trailing_comma_line}:5\n",
+            "╰─ without_macro failure\n",
+            "   at {file}:{without_macro_line}:49",
         ),
         file = file!(),
         line = WITH_MACRO_LINE + WITH_MACRO_OFFSET * 2,
