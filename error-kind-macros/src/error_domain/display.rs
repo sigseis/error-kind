@@ -15,9 +15,11 @@ use syn::{Arm, DataEnum, DeriveInput, Expr, Result, Variant, parse_quote};
 // -----------------------------------------------------------------------------
 fn expand_fmt_match_arm(_item: &DeriveInput, variant: &Variant) -> Result<Arm> {
     let variant_name = &variant.ident;
-    let expr = ErrorFmt::get_expr(&variant.ident, variant.attrs.iter(), Some(parse_quote!(_0)))?;
+    let expr = ErrorFmt::error_domain_expr(&variant.ident, variant.attrs.iter())?;
     Ok(parse_quote!(
-        Self::#variant_name(_0) => #expr
+        Self::#variant_name(field_0) => {
+            #expr
+        }
     ))
 }
 

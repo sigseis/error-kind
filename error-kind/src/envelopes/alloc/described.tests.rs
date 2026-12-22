@@ -88,11 +88,17 @@ fn from_diagnostic() {
         TestErrorKind::Variant;
         "variant",
     );
+    #[rustfmt::skip]
     assert_err!(
         Diagnostic,
         TestErrorKind::Variant,
         "error description";
-        "variant: error description",
+        concat!(
+            "variant\n",
+            "\n",
+            "description:\n",
+            "  error description",
+        ),
     );
 }
 

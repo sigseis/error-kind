@@ -11,8 +11,10 @@ use error_kind::ErrorKind;
 
 // -----------------------------------------------------------------------------
 #[derive(ErrorKind)]
-enum EnumUnnamedDisallowed {
-    Variant(),
+enum EnumUnitErrorMultiDisallowed {
+    #[error("first")]
+    #[error("second")]
+    Variant {},
 }
 
 // =============================================================================

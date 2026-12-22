@@ -3,11 +3,12 @@
 // =============================================================================
 
 // -----------------------------------------------------------------------------
-use proc_macro2::Span;
+use proc_macro2::TokenStream;
+use quote::quote;
 use syn::parse::{Parse, ParseStream};
 use syn::punctuated::Punctuated;
 use syn::spanned::Spanned;
-use syn::{Attribute, Error, Expr, Ident, LitStr, Result, Token, parse_quote};
+use syn::{Attribute, Error, Expr, Ident, LitStr, Result, Token};
 use typed_ident::ToTypedIdent;
 
 // =============================================================================
@@ -28,11 +29,19 @@ pub struct ErrorFmt {
 
 // -----------------------------------------------------------------------------
 impl ErrorFmt {
-    pub fn get_expr<'a>(
-        ident: &Ident,
+    pub fn get_ident_label(ident: &Ident) -> String {
+        ident
+            .to_typed_ident()
+            .words()
+            .type_erased()
+            .collect::<Vec<_>>()
+            .join(" ")
+            .to_lowercase()
+    }
+    fn get_error_attr<'a>(
+        macro_name: &str,
         attrs: impl Iterator<Item = &'a Attribute>,
-        format_arg: Option<Expr>,
-    ) -> Result<Expr> {
+    ) -> Result<Option<Self>> {
         let error_attributes = attrs
             .filter(|attr| attr.path().is_ident("error"))
             .map(|attr| (attr.span(), attr.parse_args::<Self>()))
@@ -40,42 +49,47 @@ impl ErrorFmt {
         if let Some((span, _)) = error_attributes.get(1) {
             return Err(Error::new(
                 *span,
-                "#[derive(ErrorKind)]: more than one #[error] attribute found on the same variant",
+                format!(
+                    "#[derive({macro_name})]: more than one #[error] attribute found on the same variant"
+                ),
             ));
         }
-        let mut args = match error_attributes.into_iter().next() {
-            Some((_, args)) => args?,
-            None => {
-                let display_name = ident
-                    .to_typed_ident()
-                    .words()
-                    .type_erased()
-                    .collect::<Vec<_>>()
-                    .join(" ")
-                    .to_lowercase();
-                let default_suffix = format_arg.as_ref().map(|_| ": {0}").unwrap_or_default();
-                let format = format!("{display_name}{default_suffix}");
-                ErrorFmt {
-                    format: LitStr::new(&format, Span::call_site()),
-                    values: Punctuated::new(),
-                }
-            }
+        error_attributes
+            .into_iter()
+            .next()
+            .map(|(_, a)| a)
+            .transpose()
+    }
+    pub fn error_domain_expr<'a>(
+        ident: &Ident,
+        attrs: impl Iterator<Item = &'a Attribute>,
+    ) -> Result<TokenStream> {
+        let Some(args) = Self::get_error_attr("ErrorDomain", attrs)? else {
+            let display_name = Self::get_ident_label(ident);
+            let format = format!("{display_name}: {{field_0}}");
+            return Ok(quote!(write!(__ErrorCode_Formatter, #format)));
         };
-
-        // If there's anything that looks like a formatted string,
-        // just assume that there must be an argument in the formatter.
-        if let Some(format_arg) = format_arg
-            && args.values.is_empty()
-            && args.format.value().contains("{0}")
-        {
-            args.values.push(format_arg);
-        }
 
         let format = &args.format;
         let values = &args.values;
-        Ok(parse_quote!(
-            write!(__ErrorCode_Formatter, #format, #values)
-        ))
+        Ok(quote!(write!(__ErrorCode_Formatter, #format, #values)))
+    }
+    pub fn error_kind_expr<'a>(
+        ident: &Ident,
+        attrs: impl Iterator<Item = &'a Attribute>,
+        additional_data: Vec<Expr>,
+    ) -> Result<TokenStream> {
+        let Some(args) = Self::get_error_attr("ErrorKind", attrs)? else {
+            let display_name = Self::get_ident_label(ident);
+            return Ok(quote!({
+                write!(__ErrorCode_Formatter, #display_name)
+                #(?; #additional_data)*
+            }));
+        };
+
+        let format = &args.format;
+        let values = &args.values;
+        Ok(quote!(write!(__ErrorCode_Formatter, #format, #values)))
     }
 }
 

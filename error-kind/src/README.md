@@ -85,8 +85,9 @@ assert_eq!(
     parse_u64("abc").unwrap_err().to_string(),
     concat!(
         "invalid data\n",
-        "  with context\n",
-        "  ╰─ failed to parse: 'abc'",
+        "\n",
+        "with context:\n",
+        "╰─ failed to parse: 'abc'",
     ),
 );
 ```
@@ -247,8 +248,9 @@ assert_eq!(
     debug::parse_u64("abc").unwrap_err().to_string(),
     concat!(
         "invalid data\n",
-        "  with context\n",
-        "  ╰─ failed to parse: 'abc'",
+        "\n",
+        "with context:\n",
+        "╰─ failed to parse: 'abc'",
     ),
 );
 # }
@@ -324,17 +326,19 @@ assert_eq!(
     general_function(Path::new("non-existent")).unwrap_err().to_string(),
     concat!(
         r#"read error: file not found"#, '\n',
-        r#"  with context"#, '\n',
-        r#"  ╰─ while reading file: "non-existent""#,
+        '\n',
+        r#"with context:"#, '\n',
+        r#"╰─ while reading file: "non-existent""#,
     ),
 );
 assert_eq!(
     general_function(Path::new("bad-content")).unwrap_err().to_string(),
     concat!(
         r#"parse error: invalid data"#, '\n',
-        r#"  with context"#, '\n',
-        r#"  ├─ failed to parse: "abc""#, '\n',
-        r#"  ╰─ while reading file: "bad-content""#,
+        '\n',
+        r#"with context:"#, '\n',
+        r#"├─ failed to parse: "abc""#, '\n',
+        r#"╰─ while reading file: "bad-content""#,
     ),
 );
 ```
@@ -392,9 +396,10 @@ assert_eq!(
     concat!(
         "invalid data\n",
         "  at error-kind/src/README.md:27:22\n",
-        "  with context\n",
-        "  ╰─ failed to parse: 'abc'\n",
-        "       at error-kind/src/README.md:28:10",
+        "\n",
+        "with context:\n",
+        "╰─ failed to parse: 'abc'\n",
+        "   at error-kind/src/README.md:28:10",
     ),
 );
 ```

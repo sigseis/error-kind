@@ -260,8 +260,11 @@ fn with_description() {
     assert_alt_err!(
         with_macro(1),
         concat!(
-            "error1: example description a\n",
-            "  at {file}:{line}:18",
+            "error1\n",
+            "  at {file}:{line}:18\n",
+            "\n",
+            "description:\n",
+            "  example description a",
         ),
         file = file!(),
         line = WITH_MACRO_LINE + WITH_MACRO_OFFSET * 0
@@ -270,8 +273,11 @@ fn with_description() {
     assert_alt_err!(
         with_macro(2),
         concat!(
-            "error2: example description b\n",
-            "  at {file}:{line}:18",
+            "error2\n",
+            "  at {file}:{line}:18\n",
+            "\n",
+            "description:\n",
+            "  example description b",
         ),
         file = file!(),
         line = WITH_MACRO_LINE + WITH_MACRO_OFFSET * 1
@@ -280,8 +286,11 @@ fn with_description() {
     assert_alt_err!(
         with_macro(3),
         concat!(
-            "error3: example description c\n",
-            "  at {file}:{line}:18",
+            "error3\n",
+            "  at {file}:{line}:18\n",
+            "\n",
+            "description:\n",
+            "  example description c",
         ),
         file = file!(),
         line = WITH_MACRO_LINE + WITH_MACRO_OFFSET * 2
@@ -294,8 +303,11 @@ fn with_description() {
     assert_alt_err!(
         with_macro_trailing_comma(1),
         concat!(
-            "error1: example description a\n",
-            "  at {file}:{line}:18",
+            "error1\n",
+            "  at {file}:{line}:18\n",
+            "\n",
+            "description:\n",
+            "  example description a",
         ),
         file = file!(),
         line = WITH_MACRO_TRAILING_COMMA_LINE + WITH_MACRO_TRAILING_COMMA_OFFSET * 0
@@ -304,8 +316,11 @@ fn with_description() {
     assert_alt_err!(
         with_macro_trailing_comma(2),
         concat!(
-            "error2: example description b\n",
-            "  at {file}:{line}:18",
+            "error2\n",
+            "  at {file}:{line}:18\n",
+            "\n",
+            "description:\n",
+            "  example description b",
         ),
         file = file!(),
         line = WITH_MACRO_TRAILING_COMMA_LINE + WITH_MACRO_TRAILING_COMMA_OFFSET * 1
@@ -314,8 +329,11 @@ fn with_description() {
     assert_alt_err!(
         with_macro_trailing_comma(3),
         concat!(
-            "error3: example description c\n",
-            "  at {file}:{line}:18",
+            "error3\n",
+            "  at {file}:{line}:18\n",
+            "\n",
+            "description:\n",
+            "  example description c",
         ),
         file = file!(),
         line = WITH_MACRO_TRAILING_COMMA_LINE + WITH_MACRO_TRAILING_COMMA_OFFSET * 2
@@ -328,8 +346,11 @@ fn with_description() {
     assert_alt_err!(
         without_macro(1),
         concat!(
-            "error1: example description a\n",
-            "  at {file}:{line}:22",
+            "error1\n",
+            "  at {file}:{line}:22\n",
+            "\n",
+            "description:\n",
+            "  example description a",
         ),
         file = file!(),
         line = WITHOUT_MACRO_LINE + WITHOUT_MACRO_OFFSET * 0
@@ -338,8 +359,11 @@ fn with_description() {
     assert_alt_err!(
         without_macro(2),
         concat!(
-            "error2: example description b\n",
-            "  at {file}:{line}:22",
+            "error2\n",
+            "  at {file}:{line}:22\n",
+            "\n",
+            "description:\n",
+            "  example description b",
         ),
         file = file!(),
         line = WITHOUT_MACRO_LINE + WITHOUT_MACRO_OFFSET * 1
@@ -348,8 +372,11 @@ fn with_description() {
     assert_alt_err!(
         without_macro(3),
         concat!(
-            "error3: example description c\n",
-            "  at {file}:{line}:22",
+            "error3\n",
+            "  at {file}:{line}:22\n",
+            "\n",
+            "description:\n",
+            "  example description c",
         ),
         file = file!(),
         line = WITHOUT_MACRO_LINE + WITHOUT_MACRO_OFFSET * 2
@@ -449,8 +476,11 @@ fn with_formatted_description() {
     assert_alt_err!(
         with_macro(1),
         concat!(
-            "error1: example description a: idx=1\n",
-            "  at {file}:{line}:18",
+            "error1\n",
+            "  at {file}:{line}:18\n",
+            "\n",
+            "description:\n",
+            "  example description a: idx=1",
         ),
         file = file!(),
         line = WITH_MACRO_LINE + WITH_MACRO_OFFSET * 0
@@ -459,8 +489,11 @@ fn with_formatted_description() {
     assert_alt_err!(
         with_macro(2),
         concat!(
-            "error2: example description b: idx=2\n",
-            "  at {file}:{line}:18",
+            "error2\n",
+            "  at {file}:{line}:18\n",
+            "\n",
+            "description:\n",
+            "  example description b: idx=2",
         ),
         file = file!(),
         line = WITH_MACRO_LINE + WITH_MACRO_OFFSET * 1
@@ -469,8 +502,11 @@ fn with_formatted_description() {
     assert_alt_err!(
         with_macro(3),
         concat!(
-            "error3: example description c: idx=3\n",
-            "  at {file}:{line}:18",
+            "error3\n",
+            "  at {file}:{line}:18\n",
+            "\n",
+            "description:\n",
+            "  example description c: idx=3",
         ),
         file = file!(),
         line = WITH_MACRO_LINE + WITH_MACRO_OFFSET * 2
@@ -483,8 +519,11 @@ fn with_formatted_description() {
     assert_alt_err!(
         with_macro_extra_args(1),
         concat!(
-            "error1: example description a: idx=1\n",
-            "  at {file}:{line}:18",
+            "error1\n",
+            "  at {file}:{line}:18\n",
+            "\n",
+            "description:\n",
+            "  example description a: idx=1",
         ),
         file = file!(),
         line = WITH_MACRO_EXTRA_ARGS_LINE + WITH_MACRO_EXTRA_ARGS_OFFSET * 0
@@ -493,8 +532,11 @@ fn with_formatted_description() {
     assert_alt_err!(
         with_macro_extra_args(2),
         concat!(
-            "error2: example description b: idx=2\n",
-            "  at {file}:{line}:18",
+            "error2\n",
+            "  at {file}:{line}:18\n",
+            "\n",
+            "description:\n",
+            "  example description b: idx=2",
         ),
         file = file!(),
         line = WITH_MACRO_EXTRA_ARGS_LINE + WITH_MACRO_EXTRA_ARGS_OFFSET * 1
@@ -503,8 +545,11 @@ fn with_formatted_description() {
     assert_alt_err!(
         with_macro_extra_args(3),
         concat!(
-            "error3: example description c: idx=3\n",
-            "  at {file}:{line}:18",
+            "error3\n",
+            "  at {file}:{line}:18\n",
+            "\n",
+            "description:\n",
+            "  example description c: idx=3",
         ),
         file = file!(),
         line = WITH_MACRO_EXTRA_ARGS_LINE + WITH_MACRO_EXTRA_ARGS_OFFSET * 2
@@ -517,8 +562,11 @@ fn with_formatted_description() {
     assert_alt_err!(
         without_macro(1),
         concat!(
-            "error1: example description a: idx=1\n",
-            "  at {file}:{line}:22",
+            "error1\n",
+            "  at {file}:{line}:22\n",
+            "\n",
+            "description:\n",
+            "  example description a: idx=1",
         ),
         file = file!(),
         line = WITHOUT_MACRO_LINE + WITHOUT_MACRO_OFFSET * 0
@@ -527,8 +575,11 @@ fn with_formatted_description() {
     assert_alt_err!(
         without_macro(2),
         concat!(
-            "error2: example description b: idx=2\n",
-            "  at {file}:{line}:22",
+            "error2\n",
+            "  at {file}:{line}:22\n",
+            "\n",
+            "description:\n",
+            "  example description b: idx=2",
         ),
         file = file!(),
         line = WITHOUT_MACRO_LINE + WITHOUT_MACRO_OFFSET * 1
@@ -537,8 +588,11 @@ fn with_formatted_description() {
     assert_alt_err!(
         without_macro(3),
         concat!(
-            "error3: example description c: idx=3\n",
-            "  at {file}:{line}:22",
+            "error3\n",
+            "  at {file}:{line}:22\n",
+            "\n",
+            "description:\n",
+            "  example description c: idx=3",
         ),
         file = file!(),
         line = WITHOUT_MACRO_LINE + WITHOUT_MACRO_OFFSET * 2
@@ -644,11 +698,15 @@ fn with_error_context() {
     assert_alt_err!(
         with_macro(1),
         concat!(
-            "error1: example description a: idx=1\n",
+            "error1\n",
             "  at {file}:{line}:18\n",
-            "  with context\n",
-            "  ╰─ additional error context\n",
-            "       at {file}:{context}:5",
+            "\n",
+            "description:\n",
+            "  example description a: idx=1\n",
+            "\n",
+            "with context:\n",
+            "╰─ additional error context\n",
+            "   at {file}:{context}:5",
         ),
         file = file!(),
         line = WITH_MACRO_LINE + WITH_MACRO_OFFSET * 0,
@@ -658,11 +716,15 @@ fn with_error_context() {
     assert_alt_err!(
         with_macro(2),
         concat!(
-            "error2: example description b: idx=2\n",
+            "error2\n",
             "  at {file}:{line}:18\n",
-            "  with context\n",
-            "  ╰─ additional error context\n",
-            "       at {file}:{context}:5",
+            "\n",
+            "description:\n",
+            "  example description b: idx=2\n",
+            "\n",
+            "with context:\n",
+            "╰─ additional error context\n",
+            "   at {file}:{context}:5",
         ),
         file = file!(),
         line = WITH_MACRO_LINE + WITH_MACRO_OFFSET * 1,
@@ -672,11 +734,15 @@ fn with_error_context() {
     assert_alt_err!(
         with_macro(3),
         concat!(
-            "error3: example description c: idx=3\n",
+            "error3\n",
             "  at {file}:{line}:18\n",
-            "  with context\n",
-            "  ╰─ additional error context\n",
-            "       at {file}:{context}:5",
+            "\n",
+            "description:\n",
+            "  example description c: idx=3\n",
+            "\n",
+            "with context:\n",
+            "╰─ additional error context\n",
+            "   at {file}:{context}:5",
         ),
         file = file!(),
         line = WITH_MACRO_LINE + WITH_MACRO_OFFSET * 2,
@@ -690,11 +756,15 @@ fn with_error_context() {
     assert_alt_err!(
         with_macro_extra_args(1),
         concat!(
-            "error1: example description a: idx=1\n",
+            "error1\n",
             "  at {file}:{line}:18\n",
-            "  with context\n",
-            "  ╰─ additional error context\n",
-            "       at {file}:{context}:5",
+            "\n",
+            "description:\n",
+            "  example description a: idx=1\n",
+            "\n",
+            "with context:\n",
+            "╰─ additional error context\n",
+            "   at {file}:{context}:5",
         ),
         file = file!(),
         line = WITH_MACRO_EXTRA_ARGS_LINE + WITH_MACRO_EXTRA_ARGS_OFFSET * 0,
@@ -704,11 +774,15 @@ fn with_error_context() {
     assert_alt_err!(
         with_macro_extra_args(2),
         concat!(
-            "error2: example description b: idx=2\n",
+            "error2\n",
             "  at {file}:{line}:18\n",
-            "  with context\n",
-            "  ╰─ additional error context\n",
-            "       at {file}:{context}:5",
+            "\n",
+            "description:\n",
+            "  example description b: idx=2\n",
+            "\n",
+            "with context:\n",
+            "╰─ additional error context\n",
+            "   at {file}:{context}:5",
         ),
         file = file!(),
         line = WITH_MACRO_EXTRA_ARGS_LINE + WITH_MACRO_EXTRA_ARGS_OFFSET * 1,
@@ -718,11 +792,15 @@ fn with_error_context() {
     assert_alt_err!(
         with_macro_extra_args(3),
         concat!(
-            "error3: example description c: idx=3\n",
+            "error3\n",
             "  at {file}:{line}:18\n",
-            "  with context\n",
-            "  ╰─ additional error context\n",
-            "       at {file}:{context}:5",
+            "\n",
+            "description:\n",
+            "  example description c: idx=3\n",
+            "\n",
+            "with context:\n",
+            "╰─ additional error context\n",
+            "   at {file}:{context}:5",
         ),
         file = file!(),
         line = WITH_MACRO_EXTRA_ARGS_LINE + WITH_MACRO_EXTRA_ARGS_OFFSET * 2,
@@ -736,11 +814,15 @@ fn with_error_context() {
     assert_alt_err!(
         without_macro(1),
         concat!(
-            "error1: example description a: idx=1\n",
+            "error1\n",
             "  at {file}:{line}:22\n",
-            "  with context\n",
-            "  ╰─ additional error context\n",
-            "       at {file}:{context}:14",
+            "\n",
+            "description:\n",
+            "  example description a: idx=1\n",
+            "\n",
+            "with context:\n",
+            "╰─ additional error context\n",
+            "   at {file}:{context}:14",
         ),
         file = file!(),
         line = WITHOUT_MACRO_LINE + WITHOUT_MACRO_OFFSET * 0,
@@ -750,11 +832,15 @@ fn with_error_context() {
     assert_alt_err!(
         without_macro(2),
         concat!(
-            "error2: example description b: idx=2\n",
+            "error2\n",
             "  at {file}:{line}:22\n",
-            "  with context\n",
-            "  ╰─ additional error context\n",
-            "       at {file}:{context}:14",
+            "\n",
+            "description:\n",
+            "  example description b: idx=2\n",
+            "\n",
+            "with context:\n",
+            "╰─ additional error context\n",
+            "   at {file}:{context}:14",
         ),
         file = file!(),
         line = WITHOUT_MACRO_LINE + WITHOUT_MACRO_OFFSET * 1,
@@ -764,11 +850,15 @@ fn with_error_context() {
     assert_alt_err!(
         without_macro(3),
         concat!(
-            "error3: example description c: idx=3\n",
+            "error3\n",
             "  at {file}:{line}:22\n",
-            "  with context\n",
-            "  ╰─ additional error context\n",
-            "       at {file}:{context}:14",
+            "\n",
+            "description:\n",
+            "  example description c: idx=3\n",
+            "\n",
+            "with context:\n",
+            "╰─ additional error context\n",
+            "   at {file}:{context}:14",
         ),
         file = file!(),
         line = WITHOUT_MACRO_LINE + WITHOUT_MACRO_OFFSET * 2,
@@ -875,11 +965,15 @@ fn with_formatted_error_context() {
     assert_alt_err!(
         with_macro(1),
         concat!(
-            "error1: example description a: idx=1\n",
+            "error1\n",
             "  at {file}:{line}:18\n",
-            "  with context\n",
-            "  ╰─ additional error context: idx=1\n",
-            "       at {file}:{context}:5",
+            "\n",
+            "description:\n",
+            "  example description a: idx=1\n",
+            "\n",
+            "with context:\n",
+            "╰─ additional error context: idx=1\n",
+            "   at {file}:{context}:5",
         ),
         file = file!(),
         line = WITH_MACRO_LINE + WITH_MACRO_OFFSET * 0,
@@ -889,11 +983,15 @@ fn with_formatted_error_context() {
     assert_alt_err!(
         with_macro(2),
         concat!(
-            "error2: example description b: idx=2\n",
+            "error2\n",
             "  at {file}:{line}:18\n",
-            "  with context\n",
-            "  ╰─ additional error context: idx=2\n",
-            "       at {file}:{context}:5",
+            "\n",
+            "description:\n",
+            "  example description b: idx=2\n",
+            "\n",
+            "with context:\n",
+            "╰─ additional error context: idx=2\n",
+            "   at {file}:{context}:5",
         ),
         file = file!(),
         line = WITH_MACRO_LINE + WITH_MACRO_OFFSET * 1,
@@ -903,11 +1001,15 @@ fn with_formatted_error_context() {
     assert_alt_err!(
         with_macro(3),
         concat!(
-            "error3: example description c: idx=3\n",
+            "error3\n",
             "  at {file}:{line}:18\n",
-            "  with context\n",
-            "  ╰─ additional error context: idx=3\n",
-            "       at {file}:{context}:5",
+            "\n",
+            "description:\n",
+            "  example description c: idx=3\n",
+            "\n",
+            "with context:\n",
+            "╰─ additional error context: idx=3\n",
+            "   at {file}:{context}:5",
         ),
         file = file!(),
         line = WITH_MACRO_LINE + WITH_MACRO_OFFSET * 2,
@@ -921,11 +1023,15 @@ fn with_formatted_error_context() {
     assert_alt_err!(
         with_macro_extra_args(1),
         concat!(
-            "error1: example description a: idx=1\n",
+            "error1\n",
             "  at {file}:{line}:18\n",
-            "  with context\n",
-            "  ╰─ additional error context: idx=1\n",
-            "       at {file}:{context}:5",
+            "\n",
+            "description:\n",
+            "  example description a: idx=1\n",
+            "\n",
+            "with context:\n",
+            "╰─ additional error context: idx=1\n",
+            "   at {file}:{context}:5",
         ),
         file = file!(),
         line = WITH_MACRO_EXTRA_ARGS_LINE + WITH_MACRO_EXTRA_ARGS_OFFSET * 0,
@@ -935,11 +1041,15 @@ fn with_formatted_error_context() {
     assert_alt_err!(
         with_macro_extra_args(2),
         concat!(
-            "error2: example description b: idx=2\n",
+            "error2\n",
             "  at {file}:{line}:18\n",
-            "  with context\n",
-            "  ╰─ additional error context: idx=2\n",
-            "       at {file}:{context}:5",
+            "\n",
+            "description:\n",
+            "  example description b: idx=2\n",
+            "\n",
+            "with context:\n",
+            "╰─ additional error context: idx=2\n",
+            "   at {file}:{context}:5",
         ),
         file = file!(),
         line = WITH_MACRO_EXTRA_ARGS_LINE + WITH_MACRO_EXTRA_ARGS_OFFSET * 1,
@@ -949,11 +1059,15 @@ fn with_formatted_error_context() {
     assert_alt_err!(
         with_macro_extra_args(3),
         concat!(
-            "error3: example description c: idx=3\n",
+            "error3\n",
             "  at {file}:{line}:18\n",
-            "  with context\n",
-            "  ╰─ additional error context: idx=3\n",
-            "       at {file}:{context}:5",
+            "\n",
+            "description:\n",
+            "  example description c: idx=3\n",
+            "\n",
+            "with context:\n",
+            "╰─ additional error context: idx=3\n",
+            "   at {file}:{context}:5",
         ),
         file = file!(),
         line = WITH_MACRO_EXTRA_ARGS_LINE + WITH_MACRO_EXTRA_ARGS_OFFSET * 2,
@@ -967,11 +1081,15 @@ fn with_formatted_error_context() {
     assert_alt_err!(
         without_macro(1),
         concat!(
-            "error1: example description a: idx=1\n",
+            "error1\n",
             "  at {file}:{line}:22\n",
-            "  with context\n",
-            "  ╰─ additional error context: idx=1\n",
-            "       at {file}:{context}:14",
+            "\n",
+            "description:\n",
+            "  example description a: idx=1\n",
+            "\n",
+            "with context:\n",
+            "╰─ additional error context: idx=1\n",
+            "   at {file}:{context}:14",
         ),
         file = file!(),
         line = WITHOUT_MACRO_LINE + WITHOUT_MACRO_OFFSET * 0,
@@ -981,11 +1099,15 @@ fn with_formatted_error_context() {
     assert_alt_err!(
         without_macro(2),
         concat!(
-            "error2: example description b: idx=2\n",
+            "error2\n",
             "  at {file}:{line}:22\n",
-            "  with context\n",
-            "  ╰─ additional error context: idx=2\n",
-            "       at {file}:{context}:14",
+            "\n",
+            "description:\n",
+            "  example description b: idx=2\n",
+            "\n",
+            "with context:\n",
+            "╰─ additional error context: idx=2\n",
+            "   at {file}:{context}:14",
         ),
         file = file!(),
         line = WITHOUT_MACRO_LINE + WITHOUT_MACRO_OFFSET * 1,
@@ -995,11 +1117,15 @@ fn with_formatted_error_context() {
     assert_alt_err!(
         without_macro(3),
         concat!(
-            "error3: example description c: idx=3\n",
+            "error3\n",
             "  at {file}:{line}:22\n",
-            "  with context\n",
-            "  ╰─ additional error context: idx=3\n",
-            "       at {file}:{context}:14",
+            "\n",
+            "description:\n",
+            "  example description c: idx=3\n",
+            "\n",
+            "with context:\n",
+            "╰─ additional error context: idx=3\n",
+            "   at {file}:{context}:14",
         ),
         file = file!(),
         line = WITHOUT_MACRO_LINE + WITHOUT_MACRO_OFFSET * 2,

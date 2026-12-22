@@ -92,7 +92,12 @@ fn from_described() {
         Described,
         TestErrorKind::Variant,
         "error description";
-        "variant: error description",
+        concat!(
+            "variant\n",
+            "\n",
+            "description:\n",
+            "  error description",
+        ),
     );
 }
 

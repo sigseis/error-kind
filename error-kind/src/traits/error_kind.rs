@@ -52,6 +52,91 @@ use core::fmt::{Debug, Display};
 /// }
 /// ```
 ///
+/// # Associated Data
+///
+/// If an error variant has associated data, it will be printed on separate
+/// lines with the field name of the associated data.
+///
+/// ```rust
+/// # use error_kind::ErrorKind;
+/// #[derive(Clone, Copy, Debug, ErrorKind)]
+/// enum IoErrorKind<'a> {
+///     FileNotFound {
+///         file_name: &'a str,
+///     },
+///     // ...
+/// }
+///
+/// assert_eq!(
+///     IoErrorKind::FileNotFound { file_name: "example.file" }.to_string(),
+///     concat!(
+///         "file not found\n",
+///         "  file name: example.file",
+///     ),
+/// );
+/// ```
+///
+/// The label for the field can be explicitly named using the `#[name = "..."]`
+/// attribute.
+///
+/// ```rust
+/// # use error_kind::ErrorKind;
+/// #[derive(Clone, Copy, Debug, ErrorKind)]
+/// enum IoErrorKind<'a> {
+///     FileNotFound {
+///         #[name = "resource"]
+///         file_name: &'a str,
+///     },
+///     // ...
+/// }
+///
+/// assert_eq!(
+///     IoErrorKind::FileNotFound { file_name: "example.file" }.to_string(),
+///     concat!(
+///         "file not found\n",
+///         "  resource: example.file",
+///     ),
+/// );
+/// ```
+///
+/// When customizing error formatting, you can use the field names in your
+/// formatting operation.
+///
+/// ```rust
+/// # use error_kind::ErrorKind;
+/// #[derive(Clone, Copy, Debug, ErrorKind)]
+/// enum IoErrorKind<'a> {
+///     #[error("file not found: {file_name}")]
+///     FileNotFound {
+///         file_name: &'a str,
+///     },
+///     // ...
+/// }
+///
+/// assert_eq!(
+///     IoErrorKind::FileNotFound { file_name: "example.file" }.to_string(),
+///     "file not found: example.file",
+/// );
+/// ```
+///
+/// Unnamed fields (tuple-style variants) will have default name bindings
+/// generated for each of the fields of the form `field_{n}`.
+///
+/// ```rust
+/// # use error_kind::ErrorKind;
+/// #[derive(Clone, Copy, Debug, ErrorKind)]
+/// enum IoErrorKind<'a> {
+///     #[error("file not found: {field_0}")]
+///     FileNotFound(&'a str),
+///     // ...
+/// }
+///
+/// assert_eq!(
+///     IoErrorKind::FileNotFound("example.file").to_string(),
+///     "file not found: example.file",
+/// );
+/// ```
+///
 /// # Examples
 ///
 /// An error kind denotes a set of semantically related errors.

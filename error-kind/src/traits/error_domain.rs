@@ -33,8 +33,8 @@ use crate::ErrorKind;
 /// # enum ParseErrorKind { Variant }
 /// #[derive(Clone, Copy, Debug, ErrorDomain)]
 /// enum ParseErrorDomain {
-///     Io(IoErrorKind),        // Prints "io: {0}"
-///     Parse(ParseErrorKind),  // Prints "parse: {0}"
+///     Io(IoErrorKind),        // Prints "io: {field_0}"
+///     Parse(ParseErrorKind),  // Prints "parse: {field_0}"
 ///     // ...
 /// }
 /// ```
@@ -50,9 +50,9 @@ use crate::ErrorKind;
 /// # enum ParseErrorKind { Variant }
 /// #[derive(Clone, Copy, Debug, ErrorDomain)]
 /// enum ParseErrorDomain {
-///     Io(IoErrorKind),        // Prints "io: {0}"
-///     #[error("custom: {0}")]
-///     Parse(ParseErrorKind),  // Prints "custom: {0}"
+///     Io(IoErrorKind),        // Prints "io: {field_0}"
+///     #[error("custom: {field_0}")]
+///     Parse(ParseErrorKind),  // Prints "custom: {field_0}"
 ///     // ...
 /// }
 /// ```

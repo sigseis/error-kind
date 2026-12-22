@@ -41,7 +41,7 @@ enum FooBarErrorDomain {
 #[derive(Copy, Clone, Debug, ErrorDomain, Eq, Hash, Ord, PartialEq, PartialOrd)]
 enum FooBazErrorDomain {
     Foo(FooErrorKind),
-    #[error("custom error text: {0}")]
+    #[error("custom error text: {field_0}")]
     Baz(BazErrorKind),
 }
 
@@ -49,7 +49,7 @@ enum FooBazErrorDomain {
 #[derive(Copy, Clone, Debug, ErrorDomain, Eq, Hash, Ord, PartialEq, PartialOrd)]
 enum BarBazErrorDomain {
     Bar(BarErrorKind),
-    #[error("custom error text: {0}")]
+    #[error("custom error text: {field_0}")]
     Baz(BazErrorKind),
 }
 
@@ -61,7 +61,7 @@ enum FooBarBazErrorDomain {
     Foo(FooErrorKind),
     #[error("custom error text")]
     Bar(BarErrorKind),
-    #[error("custom error text: {0}")]
+    #[error("custom error text: {field_0}")]
     Baz(BazErrorKind),
 }
 

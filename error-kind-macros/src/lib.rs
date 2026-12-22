@@ -34,7 +34,7 @@ pub fn derive_error_domain(input: TokenStream) -> TokenStream {
 }
 
 /// Derive macro available if error-kind is built with `features = ["macros"]`
-#[proc_macro_derive(ErrorKind, attributes(error))]
+#[proc_macro_derive(ErrorKind, attributes(error, name))]
 pub fn derive_error_kind(input: TokenStream) -> TokenStream {
     let input = parse_macro_input!(input as DeriveInput);
     error_kind::expand_derive_macro(&input)

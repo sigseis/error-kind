@@ -85,7 +85,10 @@ impl<K: ErrorKind> Display for Described<K> {
     fn fmt(&self, f: &mut Formatter<'_>) -> core::fmt::Result {
         Display::fmt(&self.kind, f)?;
         if !self.description.is_empty() {
-            write!(f, ": {}", self.description)?;
+            write!(f, "\n\ndescription:")?;
+            for line in self.description.lines() {
+                write!(f, "\n  {line}")?;
+            }
         }
         Ok(())
     }
