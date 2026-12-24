@@ -14,7 +14,7 @@ use crate::envelope::data::ContextData;
 use crate::envelope::data::{DescriptionData, LocationData};
 use crate::envelope::setting::Setting;
 use crate::envelope::{Envelope, Maybe, Options};
-use crate::{Context, ErrorContext, ErrorKind};
+use crate::{Context, ErrorKind, WithContext};
 use core::fmt::{Debug, Display, Formatter};
 use core::panic::Location;
 #[cfg(feature = "alloc")]
@@ -300,7 +300,7 @@ impl<K: Display, O: Options> Display for ConfigurableEnvelope<K, O> {
 }
 
 // -----------------------------------------------------------------------------
-impl<K: ErrorKind, O: Options> ErrorContext for ConfigurableEnvelope<K, O> {
+impl<K: ErrorKind, O: Options> WithContext for ConfigurableEnvelope<K, O> {
     #[track_caller]
     #[inline(always)]
     #[allow(unused_mut)]
@@ -320,7 +320,7 @@ impl<K: ErrorKind, O: Options> ErrorContext for ConfigurableEnvelope<K, O> {
 
 // -----------------------------------------------------------------------------
 #[cfg(feature = "alloc")]
-impl<K: ErrorKind, O: Options> ErrorContext for Arc<ConfigurableEnvelope<K, O>> {
+impl<K: ErrorKind, O: Options> WithContext for Arc<ConfigurableEnvelope<K, O>> {
     #[track_caller]
     #[inline(always)]
     fn with_context<C, F>(mut self, context: F) -> Self
@@ -338,7 +338,7 @@ impl<K: ErrorKind, O: Options> ErrorContext for Arc<ConfigurableEnvelope<K, O>> 
 
 // -----------------------------------------------------------------------------
 #[cfg(feature = "alloc")]
-impl<K: ErrorKind, O: Options> ErrorContext for Box<ConfigurableEnvelope<K, O>> {
+impl<K: ErrorKind, O: Options> WithContext for Box<ConfigurableEnvelope<K, O>> {
     #[track_caller]
     #[inline(always)]
     fn with_context<C, F>(mut self, context: F) -> Self
@@ -356,7 +356,7 @@ impl<K: ErrorKind, O: Options> ErrorContext for Box<ConfigurableEnvelope<K, O>> 
 
 // -----------------------------------------------------------------------------
 #[cfg(feature = "alloc")]
-impl<K: ErrorKind, O: Options> ErrorContext for Rc<ConfigurableEnvelope<K, O>> {
+impl<K: ErrorKind, O: Options> WithContext for Rc<ConfigurableEnvelope<K, O>> {
     #[track_caller]
     #[inline(always)]
     fn with_context<C, F>(mut self, context: F) -> Self

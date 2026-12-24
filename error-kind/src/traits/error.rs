@@ -3,7 +3,7 @@
 // =============================================================================
 
 // -----------------------------------------------------------------------------
-use crate::{ErrorContext, ErrorKind};
+use crate::{ErrorKind, WithContext};
 
 // =============================================================================
 // TRAITS
@@ -46,7 +46,7 @@ use crate::{ErrorContext, ErrorKind};
 /// The derive macro helps us out a lot here, implementing the following traits:
 ///
 /// - [`Display`]
-/// - [`ErrorContext`]
+/// - [`WithContext`]
 /// - [`Error`] (both `core` and `error_kind`)
 /// - [`From`] (via `#[error(domains(...))]`)
 /// - [`TrivialError`]
@@ -265,7 +265,7 @@ use crate::{ErrorContext, ErrorKind};
 ///     field_c: i16,
 /// }
 /// ```
-pub trait Error: core::error::Error + ErrorContext {
+pub trait Error: core::error::Error + WithContext {
     /// The `ErrorKind` that this error contains.
     type Kind: ErrorKind;
 

@@ -4,7 +4,7 @@
 
 // -----------------------------------------------------------------------------
 use crate::details::Description;
-use crate::{ErrorContext, ErrorKind};
+use crate::{ErrorKind, WithContext};
 use core::fmt::{Debug, Display};
 
 // =============================================================================
@@ -16,7 +16,7 @@ use core::fmt::{Debug, Display};
 /// For more information about this trait, see the [`envelope`] module.
 ///
 /// [`envelope`]: crate::envelope
-pub trait Envelope: ErrorContext + Debug + Display {
+pub trait Envelope: WithContext + Debug + Display {
     /// The `ErrorKind` contained within this envelope.
     type Kind: ErrorKind;
 

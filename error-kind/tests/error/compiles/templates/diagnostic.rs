@@ -502,7 +502,7 @@ fn display_with_description() {
 // -----------------------------------------------------------------------------
 #[test]
 fn display_with_context() {
-    use error_kind::{ErrorContext, error};
+    use error_kind::{WithContext, error};
 
     const WITH_MACRO_CONTEXT_LINE: u32 = line!() + 3;
     const WITH_MACRO_OFFSET: u32 = 1;
@@ -883,7 +883,7 @@ fn display_with_context() {
 // -----------------------------------------------------------------------------
 #[test]
 fn display_with_context_multi() {
-    use error_kind::{ErrorContext, error};
+    use error_kind::{WithContext, error};
 
     const WITH_MACRO_CONTEXT_LINE: u32 = line!() + 3;
     const WITH_MACRO_OFFSET: u32 = 1;

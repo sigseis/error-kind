@@ -42,6 +42,7 @@ release during this time, including patch releases.
 - `ErrorEnvelope` was renamed to `Envelope` to match other similar trait naming
   conventions in the crate.
 - Changed `OptionExt` and `ResultExt` to be easier to use.
+- Renamed `ErrorContext` to `WithContext`.
 
 ## [0.0.2] - 2026-11-20
 

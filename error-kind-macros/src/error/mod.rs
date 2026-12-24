@@ -111,9 +111,9 @@ pub(super) fn expand_derive_macro(input: &DeriveInput) -> Result<TokenStream> {
     let trivial_error_impl =
         config.prepare_item_opt(&[TraitKind::TrivialError], error_impl.trivial_error_impl);
     let error_context_impl = config.prepare_item(
-        &[TraitKind::ErrorContext],
+        &[TraitKind::WithContext],
         quote! {
-            impl #impl_generics #crate_path::ErrorContext for #ident #type_generics #where_clause {
+            impl #impl_generics #crate_path::WithContext for #ident #type_generics #where_clause {
                 #[track_caller]
                 #[inline]
                 fn with_context<C, F>(mut self, context: F) -> Self
@@ -121,7 +121,7 @@ pub(super) fn expand_derive_macro(input: &DeriveInput) -> Result<TokenStream> {
                     C: #crate_path::Context,
                     F: FnOnce() -> C,
                 {
-                    self.#error_kind_member = #crate_path::ErrorContext::with_context(
+                    self.#error_kind_member = #crate_path::WithContext::with_context(
                         self.#error_kind_member,
                         context,
                     );

@@ -42,7 +42,7 @@ pub trait ResultExt: sealed::Sealed {
     /// This is equivalent to the following code:
     ///
     /// ```
-    /// # use error_kind::{Error, ErrorContext, ErrorKind, ResultExt, TrivialError};
+    /// # use error_kind::{Error, WithContext, ErrorKind, ResultExt, TrivialError};
     /// # #[derive(Clone, Copy, Debug, ErrorKind)]
     /// # enum MyErrorKind { Variant }
     /// # #[derive(Clone, Copy, Debug, Error)]
@@ -65,7 +65,7 @@ pub trait ResultExt: sealed::Sealed {
     /// This is equivalent to the following code:
     ///
     /// ```
-    /// # use error_kind::{Error, ErrorContext, ErrorKind, ResultExt, TrivialError};
+    /// # use error_kind::{Error, WithContext, ErrorKind, ResultExt, TrivialError};
     /// # #[derive(Clone, Copy, Debug, ErrorKind)]
     /// # enum MyErrorKind { Variant }
     /// # #[derive(Clone, Copy, Debug, Error)]

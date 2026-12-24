@@ -5,7 +5,7 @@
 // -----------------------------------------------------------------------------
 use crate::details::Description;
 use crate::envelope::Envelope;
-use crate::{Context, ErrorContext};
+use crate::{Context, WithContext};
 use core::fmt::{Debug, Display};
 
 // =============================================================================
@@ -209,7 +209,7 @@ impl<K: ErrorKind> Envelope for K {
 }
 
 // -----------------------------------------------------------------------------
-impl<K: ErrorKind> ErrorContext for K {
+impl<K: ErrorKind> WithContext for K {
     #[track_caller]
     #[inline(always)]
     fn with_context<C, F>(self, _context: F) -> Self

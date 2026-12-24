@@ -4,7 +4,7 @@
 
 // -----------------------------------------------------------------------------
 use error_kind::envelope::Enabled;
-use error_kind::{Err, Error, ErrorContext, ErrorKind, TrivialError, error};
+use error_kind::{Err, Error, ErrorKind, TrivialError, WithContext, error};
 
 // =============================================================================
 // HELPER TYPES

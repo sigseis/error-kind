@@ -20,7 +20,7 @@
 The most basic usage of `error-kind` is with a simple error/kind combo.
 
 ```rust
-use error_kind::{ErrorContext, ResultExt, TrivialError};
+use error_kind::{WithContext, ResultExt, TrivialError};
 
 #[derive(Copy, Clone, Debug, error_kind::ErrorKind, Eq, PartialEq)]
 pub enum ErrorKind {
@@ -278,7 +278,7 @@ Semantically, this is equivalent to rewriting the function like so:
 use error_kind::error;
 
 fn process_file(file: &Path) -> Result<String, MyError> {
-    use error_kind::ErrorContext;
+    use error_kind::WithContext;
     fn __process_file(file: &Path) -> Result<String, MyError> {
         // ... Original function body here ...
     };
