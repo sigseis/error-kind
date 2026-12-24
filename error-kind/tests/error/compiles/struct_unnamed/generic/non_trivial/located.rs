@@ -4,6 +4,7 @@
 
 // -----------------------------------------------------------------------------
 use crate::SimpleErrorKind;
+use error_kind::envelope::Enabled;
 
 // =============================================================================
 // TYPES UNDER TEST
@@ -12,7 +13,7 @@ use crate::SimpleErrorKind;
 // -----------------------------------------------------------------------------
 #[derive(Clone, Debug, error_kind::Error, PartialEq)]
 struct LocatedErrorTmpl<K: error_kind::ErrorKind, T>(
-    #[error_kind] error_kind::envelopes::Located<K>,
+    #[error_kind] error_kind::envelope::Enveloped<K, Enabled>,
     T,
 );
 
@@ -20,14 +21,14 @@ struct LocatedErrorTmpl<K: error_kind::ErrorKind, T>(
 impl<K: error_kind::ErrorKind, T: Default> LocatedErrorTmpl<K, T> {
     #[track_caller]
     pub fn new(error_kind: K) -> Self {
-        use error_kind::envelopes::ErrorEnvelope;
-        Self(ErrorEnvelope::new(error_kind), Default::default())
+        use error_kind::envelope::Envelope;
+        Self(Envelope::new(error_kind), Default::default())
     }
     #[track_caller]
     pub fn with_description(error_kind: K, s: impl Into<String>) -> Self {
-        use error_kind::envelopes::ErrorEnvelope;
+        use error_kind::envelope::Envelope;
         Self(
-            ErrorEnvelope::with_description(error_kind, s.into()),
+            Envelope::with_description(error_kind, s.into()),
             Default::default(),
         )
     }
@@ -55,7 +56,7 @@ impl<K: error_kind::ErrorKind, T: std::fmt::Debug + Default> error_kind::Trivial
 // -----------------------------------------------------------------------------
 #[derive(Clone, Debug, error_kind::Error, PartialEq)]
 struct LocatedErrorTmplAlt<K: error_kind::ErrorKind>(
-    #[error_kind] error_kind::envelopes::Located<K>,
+    #[error_kind] error_kind::envelope::Enveloped<K, Enabled>,
     bool,
 );
 

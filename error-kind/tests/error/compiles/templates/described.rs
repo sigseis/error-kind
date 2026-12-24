@@ -71,44 +71,44 @@ fn display() {
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
     // WITH_MACRO
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-    assert_err!(with_macro(1), "error1");
-    assert_err!(with_macro(2), "error2");
-    assert_err!(with_macro(3), "error3");
+    assert_err!(with_macro(1), "error: error1");
+    assert_err!(with_macro(2), "error: error2");
+    assert_err!(with_macro(3), "error: error3");
 
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
     // WITH_MACRO (ALTERNATE)
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-    assert_alt_err!(with_macro(1), "error1");
-    assert_alt_err!(with_macro(2), "error2");
-    assert_alt_err!(with_macro(3), "error3");
+    assert_alt_err!(with_macro(1), "error: error1");
+    assert_alt_err!(with_macro(2), "error: error2");
+    assert_alt_err!(with_macro(3), "error: error3");
 
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
     // WITH_MACRO_TRAILING_COMMA
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-    assert_err!(with_macro_trailing_comma(1), "error1");
-    assert_err!(with_macro_trailing_comma(2), "error2");
-    assert_err!(with_macro_trailing_comma(3), "error3");
+    assert_err!(with_macro_trailing_comma(1), "error: error1");
+    assert_err!(with_macro_trailing_comma(2), "error: error2");
+    assert_err!(with_macro_trailing_comma(3), "error: error3");
 
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
     // WITH_MACRO_TRAILING_COMMA (ALTERNATE)
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-    assert_alt_err!(with_macro_trailing_comma(1), "error1");
-    assert_alt_err!(with_macro_trailing_comma(2), "error2");
-    assert_alt_err!(with_macro_trailing_comma(3), "error3");
+    assert_alt_err!(with_macro_trailing_comma(1), "error: error1");
+    assert_alt_err!(with_macro_trailing_comma(2), "error: error2");
+    assert_alt_err!(with_macro_trailing_comma(3), "error: error3");
 
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
     // WITHOUT_MACRO
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-    assert_err!(without_macro(1), "error1");
-    assert_err!(without_macro(2), "error2");
-    assert_err!(without_macro(3), "error3");
+    assert_err!(without_macro(1), "error: error1");
+    assert_err!(without_macro(2), "error: error2");
+    assert_err!(without_macro(3), "error: error3");
 
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
     // WITHOUT_MACRO (ALTERNATE)
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-    assert_alt_err!(without_macro(1), "error1");
-    assert_alt_err!(without_macro(2), "error2");
-    assert_alt_err!(without_macro(3), "error3");
+    assert_alt_err!(without_macro(1), "error: error1");
+    assert_alt_err!(without_macro(2), "error: error2");
+    assert_alt_err!(without_macro(3), "error: error3");
 }
 
 // -----------------------------------------------------------------------------
@@ -177,7 +177,7 @@ fn display_with_description() {
     assert_err!(
         with_macro(1),
         concat!(
-            "error1\n",
+            "error: error1\n",
             "\n",
             "description:\n",
             "  example description a",
@@ -187,7 +187,7 @@ fn display_with_description() {
     assert_err!(
         with_macro(2),
         concat!(
-            "error2\n",
+            "error: error2\n",
             "\n",
             "description:\n",
             "  example description b",
@@ -197,7 +197,7 @@ fn display_with_description() {
     assert_err!(
         with_macro(3),
         concat!(
-            "error3\n",
+            "error: error3\n",
             "\n",
             "description:\n",
             "  example description c",
@@ -211,7 +211,7 @@ fn display_with_description() {
     assert_alt_err!(
         with_macro(1),
         concat!(
-            "error1\n",
+            "error: error1\n",
             "\n",
             "description:\n",
             "  example description a",
@@ -221,7 +221,7 @@ fn display_with_description() {
     assert_alt_err!(
         with_macro(2),
         concat!(
-            "error2\n",
+            "error: error2\n",
             "\n",
             "description:\n",
             "  example description b",
@@ -231,7 +231,7 @@ fn display_with_description() {
     assert_alt_err!(
         with_macro(3),
         concat!(
-            "error3\n",
+            "error: error3\n",
             "\n",
             "description:\n",
             "  example description c",
@@ -245,7 +245,7 @@ fn display_with_description() {
     assert_err!(
         with_macro_trailing_comma(1),
         concat!(
-            "error1\n",
+            "error: error1\n",
             "\n",
             "description:\n",
             "  example description a",
@@ -255,7 +255,7 @@ fn display_with_description() {
     assert_err!(
         with_macro_trailing_comma(2),
         concat!(
-            "error2\n",
+            "error: error2\n",
             "\n",
             "description:\n",
             "  example description b",
@@ -265,7 +265,7 @@ fn display_with_description() {
     assert_err!(
         with_macro_trailing_comma(3),
         concat!(
-            "error3\n",
+            "error: error3\n",
             "\n",
             "description:\n",
             "  example description c",
@@ -279,7 +279,7 @@ fn display_with_description() {
     assert_alt_err!(
         with_macro_trailing_comma(1),
         concat!(
-            "error1\n",
+            "error: error1\n",
             "\n",
             "description:\n",
             "  example description a",
@@ -289,7 +289,7 @@ fn display_with_description() {
     assert_alt_err!(
         with_macro_trailing_comma(2),
         concat!(
-            "error2\n",
+            "error: error2\n",
             "\n",
             "description:\n",
             "  example description b",
@@ -299,7 +299,7 @@ fn display_with_description() {
     assert_alt_err!(
         with_macro_trailing_comma(3),
         concat!(
-            "error3\n",
+            "error: error3\n",
             "\n",
             "description:\n",
             "  example description c",
@@ -313,7 +313,7 @@ fn display_with_description() {
     assert_err!(
         without_macro(1),
         concat!(
-            "error1\n",
+            "error: error1\n",
             "\n",
             "description:\n",
             "  example description a",
@@ -323,7 +323,7 @@ fn display_with_description() {
     assert_err!(
         without_macro(2),
         concat!(
-            "error2\n",
+            "error: error2\n",
             "\n",
             "description:\n",
             "  example description b",
@@ -333,7 +333,7 @@ fn display_with_description() {
     assert_err!(
         without_macro(3),
         concat!(
-            "error3\n",
+            "error: error3\n",
             "\n",
             "description:\n",
             "  example description c",
@@ -347,7 +347,7 @@ fn display_with_description() {
     assert_alt_err!(
         without_macro(1),
         concat!(
-            "error1\n",
+            "error: error1\n",
             "\n",
             "description:\n",
             "  example description a",
@@ -357,7 +357,7 @@ fn display_with_description() {
     assert_alt_err!(
         without_macro(2),
         concat!(
-            "error2\n",
+            "error: error2\n",
             "\n",
             "description:\n",
             "  example description b",
@@ -367,7 +367,7 @@ fn display_with_description() {
     assert_alt_err!(
         without_macro(3),
         concat!(
-            "error3\n",
+            "error: error3\n",
             "\n",
             "description:\n",
             "  example description c",
@@ -449,7 +449,7 @@ fn display_with_context() {
     assert_err!(
         with_macro(1),
         concat!(
-            "error1\n",
+            "error: error1\n",
             "\n",
             "description:\n",
             "  example description a",
@@ -459,7 +459,7 @@ fn display_with_context() {
     assert_err!(
         with_macro(2),
         concat!(
-            "error2\n",
+            "error: error2\n",
             "\n",
             "description:\n",
             "  example description b",
@@ -469,7 +469,7 @@ fn display_with_context() {
     assert_err!(
         with_macro(3),
         concat!(
-            "error3\n",
+            "error: error3\n",
             "\n",
             "description:\n",
             "  example description c",
@@ -483,7 +483,7 @@ fn display_with_context() {
     assert_alt_err!(
         with_macro(1),
         concat!(
-            "error1\n",
+            "error: error1\n",
             "\n",
             "description:\n",
             "  example description a",
@@ -493,7 +493,7 @@ fn display_with_context() {
     assert_alt_err!(
         with_macro(2),
         concat!(
-            "error2\n",
+            "error: error2\n",
             "\n",
             "description:\n",
             "  example description b",
@@ -503,7 +503,7 @@ fn display_with_context() {
     assert_alt_err!(
         with_macro(3),
         concat!(
-            "error3\n",
+            "error: error3\n",
             "\n",
             "description:\n",
             "  example description c",
@@ -517,7 +517,7 @@ fn display_with_context() {
     assert_err!(
         with_macro_trailing_comma(1),
         concat!(
-            "error1\n",
+            "error: error1\n",
             "\n",
             "description:\n",
             "  example description a",
@@ -527,7 +527,7 @@ fn display_with_context() {
     assert_err!(
         with_macro_trailing_comma(2),
         concat!(
-            "error2\n",
+            "error: error2\n",
             "\n",
             "description:\n",
             "  example description b",
@@ -537,7 +537,7 @@ fn display_with_context() {
     assert_err!(
         with_macro_trailing_comma(3),
         concat!(
-            "error3\n",
+            "error: error3\n",
             "\n",
             "description:\n",
             "  example description c",
@@ -551,7 +551,7 @@ fn display_with_context() {
     assert_alt_err!(
         with_macro_trailing_comma(1),
         concat!(
-            "error1\n",
+            "error: error1\n",
             "\n",
             "description:\n",
             "  example description a",
@@ -561,7 +561,7 @@ fn display_with_context() {
     assert_alt_err!(
         with_macro_trailing_comma(2),
         concat!(
-            "error2\n",
+            "error: error2\n",
             "\n",
             "description:\n",
             "  example description b",
@@ -571,7 +571,7 @@ fn display_with_context() {
     assert_alt_err!(
         with_macro_trailing_comma(3),
         concat!(
-            "error3\n",
+            "error: error3\n",
             "\n",
             "description:\n",
             "  example description c",
@@ -585,7 +585,7 @@ fn display_with_context() {
     assert_err!(
         without_macro(1),
         concat!(
-            "error1\n",
+            "error: error1\n",
             "\n",
             "description:\n",
             "  example description a",
@@ -595,7 +595,7 @@ fn display_with_context() {
     assert_err!(
         without_macro(2),
         concat!(
-            "error2\n",
+            "error: error2\n",
             "\n",
             "description:\n",
             "  example description b",
@@ -605,7 +605,7 @@ fn display_with_context() {
     assert_err!(
         without_macro(3),
         concat!(
-            "error3\n",
+            "error: error3\n",
             "\n",
             "description:\n",
             "  example description c",
@@ -619,7 +619,7 @@ fn display_with_context() {
     assert_alt_err!(
         without_macro(1),
         concat!(
-            "error1\n",
+            "error: error1\n",
             "\n",
             "description:\n",
             "  example description a",
@@ -629,7 +629,7 @@ fn display_with_context() {
     assert_alt_err!(
         without_macro(2),
         concat!(
-            "error2\n",
+            "error: error2\n",
             "\n",
             "description:\n",
             "  example description b",
@@ -639,7 +639,7 @@ fn display_with_context() {
     assert_alt_err!(
         without_macro(3),
         concat!(
-            "error3\n",
+            "error: error3\n",
             "\n",
             "description:\n",
             "  example description c",
@@ -709,7 +709,7 @@ fn display_with_context_multi() {
     assert_err!(
         with_macro(1),
         concat!(
-            "error1\n",
+            "error: error1\n",
             "\n",
             "description:\n",
             "  example description a",
@@ -719,7 +719,7 @@ fn display_with_context_multi() {
     assert_err!(
         with_macro(2),
         concat!(
-            "error2\n",
+            "error: error2\n",
             "\n",
             "description:\n",
             "  example description b",
@@ -729,7 +729,7 @@ fn display_with_context_multi() {
     assert_err!(
         with_macro(3),
         concat!(
-            "error3\n",
+            "error: error3\n",
             "\n",
             "description:\n",
             "  example description c",
@@ -743,7 +743,7 @@ fn display_with_context_multi() {
     assert_alt_err!(
         with_macro(1),
         concat!(
-            "error1\n",
+            "error: error1\n",
             "\n",
             "description:\n",
             "  example description a",
@@ -753,7 +753,7 @@ fn display_with_context_multi() {
     assert_alt_err!(
         with_macro(2),
         concat!(
-            "error2\n",
+            "error: error2\n",
             "\n",
             "description:\n",
             "  example description b",
@@ -763,7 +763,7 @@ fn display_with_context_multi() {
     assert_alt_err!(
         with_macro(3),
         concat!(
-            "error3\n",
+            "error: error3\n",
             "\n",
             "description:\n",
             "  example description c",
@@ -777,7 +777,7 @@ fn display_with_context_multi() {
     assert_err!(
         with_macro_trailing_comma(1),
         concat!(
-            "error1\n",
+            "error: error1\n",
             "\n",
             "description:\n",
             "  example description a",
@@ -787,7 +787,7 @@ fn display_with_context_multi() {
     assert_err!(
         with_macro_trailing_comma(2),
         concat!(
-            "error2\n",
+            "error: error2\n",
             "\n",
             "description:\n",
             "  example description b",
@@ -797,7 +797,7 @@ fn display_with_context_multi() {
     assert_err!(
         with_macro_trailing_comma(3),
         concat!(
-            "error3\n",
+            "error: error3\n",
             "\n",
             "description:\n",
             "  example description c",
@@ -811,7 +811,7 @@ fn display_with_context_multi() {
     assert_alt_err!(
         with_macro_trailing_comma(1),
         concat!(
-            "error1\n",
+            "error: error1\n",
             "\n",
             "description:\n",
             "  example description a",
@@ -821,7 +821,7 @@ fn display_with_context_multi() {
     assert_alt_err!(
         with_macro_trailing_comma(2),
         concat!(
-            "error2\n",
+            "error: error2\n",
             "\n",
             "description:\n",
             "  example description b",
@@ -831,7 +831,7 @@ fn display_with_context_multi() {
     assert_alt_err!(
         with_macro_trailing_comma(3),
         concat!(
-            "error3\n",
+            "error: error3\n",
             "\n",
             "description:\n",
             "  example description c",
@@ -845,7 +845,7 @@ fn display_with_context_multi() {
     assert_err!(
         without_macro(1),
         concat!(
-            "error1\n",
+            "error: error1\n",
             "\n",
             "description:\n",
             "  example description a",
@@ -855,7 +855,7 @@ fn display_with_context_multi() {
     assert_err!(
         without_macro(2),
         concat!(
-            "error2\n",
+            "error: error2\n",
             "\n",
             "description:\n",
             "  example description b",
@@ -865,7 +865,7 @@ fn display_with_context_multi() {
     assert_err!(
         without_macro(3),
         concat!(
-            "error3\n",
+            "error: error3\n",
             "\n",
             "description:\n",
             "  example description c",
@@ -879,7 +879,7 @@ fn display_with_context_multi() {
     assert_alt_err!(
         without_macro(1),
         concat!(
-            "error1\n",
+            "error: error1\n",
             "\n",
             "description:\n",
             "  example description a",
@@ -889,7 +889,7 @@ fn display_with_context_multi() {
     assert_alt_err!(
         without_macro(2),
         concat!(
-            "error2\n",
+            "error: error2\n",
             "\n",
             "description:\n",
             "  example description b",
@@ -899,7 +899,7 @@ fn display_with_context_multi() {
     assert_alt_err!(
         without_macro(3),
         concat!(
-            "error3\n",
+            "error: error3\n",
             "\n",
             "description:\n",
             "  example description c",

@@ -31,7 +31,7 @@ impl<K: error_kind::ErrorKind> BareErrorTmpl<K> {
         Self { error_kind }
     }
     pub fn error_kind(&self) -> K {
-        use error_kind::envelopes::ErrorEnvelope;
+        use error_kind::envelope::Envelope;
         self.error_kind.error_kind()
     }
 }

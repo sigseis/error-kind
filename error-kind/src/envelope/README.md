@@ -1,10 +1,13 @@
 Envelopes an [`ErrorKind`] to collect optional diagnostic information.
 
 - [`Described`] collects an error description.
-- [`Diagnostic`] collects all possible diagnostics information.
-- [`Located`] collects the location the error occurred.
+- [`Detailed`] collects all possible diagnostics information.
+- [`Diagnostic`] collects all possible diagnostics information, as well as source locations and a backtrace.
+- [`Enveloped`] collects only the error kind.
 
-These types **do not compose**, so you cannot `Described<Located<K>>`.
+These types **do not compose**, so you cannot `Described<Diagnostic<K>>`.
+
+However, they're just convenient type aliases to [`ConfigurableEnvelope`] with certain [`Options`] set, so you can configure your own envelope if you'd like. Or, if you disagree with how errors are displayed, you can define your own envelope.
 
 Using an envelope is optional, `ErrorKind` by itself just ignores all diagnostic information.
 
@@ -12,7 +15,7 @@ Using an envelope is optional, `ErrorKind` by itself just ignores all diagnostic
 
 ## About Envelopes
 
-The [`ErrorEnvelope`] types exist to wrap an [`ErrorKind`], allowing it to collect additional information littered around the codebase during error propagation.
+The [`Envelope`] types exist to wrap an [`ErrorKind`], allowing it to collect additional information littered around the codebase during error propagation.
 
 **This allows us to control how detailed our error message will be without changing other parts of the code!**
 
@@ -26,7 +29,9 @@ pub enum MyErrorKind {
 
 #[derive(Clone, Debug, Error)]
 pub struct MyError {
-    error: error_kind::envelopes::Diagnostic<MyErrorKind>,
+    // This error envelope contains a lot of information.
+    // As such, we will wrap it in a `Box` (or `Arc`, or `Rc`).
+    error: Box<error_kind::envelope::Diagnostic<MyErrorKind>>,
 }
 
 #[error("calling some_function with fail={fail}")]
@@ -42,16 +47,20 @@ fn some_function(fail: bool) -> Result<(), MyError> {
 
 fn main() {
     let err = some_function(true).unwrap_err();
-    println!("error: {err}");
+    println!("{err}");
 }
 ```
 
 Since the envelope is [`Diagnostic`], all the additional context is captured and presented!
 
 ```text
-error: some simple error: asked to fail explicitly
-  with context
-  ╰─ calling some_function with fail=true
+error: some simple error
+
+description:
+  asked to fail explicitly
+
+context:
+╰─ calling some_function with fail=true
 ```
 
 The [`Diagnostic`] envelope even collects source lines and backtraces, which can be printed when formatting with the alternate error format (`"{error:#}"`).
@@ -62,7 +71,7 @@ If an envelope type *doesn't* capture some piece of debugging information, it wi
 
 ## Printing Locations and Backtraces
 
-The default display format for any envelopes provided by this crate work in the following way:
+The default display format for any envelope provided by this crate work in the following way:
 
 - `"{error}"` will print all collected *user-relevant* information.
   - **Will Print:** description, context, and error kind.
@@ -77,14 +86,6 @@ fn main() {
     let err = some_function(true).unwrap_err();
 
     // Backtrace & locations printed (if captured)!
-    println!("error: {err:#}");
+    println!("{err:#}");
 }
 ```
-
-## Accessing Internal Information
-
-**`ErrorEnvelope`s explicitly don't grant access to the information they wrap.**
-
-You should always construct your code in a way in which the information passed into the error envelope is not *necessary*. It's only there to help understand why a failure occurred.
-
-As such, there's no way to inspect any of this "diagnostic" information.

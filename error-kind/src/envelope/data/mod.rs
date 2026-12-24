@@ -3,17 +3,21 @@
 // =============================================================================
 
 // -----------------------------------------------------------------------------
-mod context_entry;
-mod described;
-mod diagnostic;
-mod error_metadata;
+#[cfg(feature = "backtrace")]
+mod backtrace;
+#[cfg(feature = "alloc")]
+mod context;
+mod description;
+mod location;
 
 // =============================================================================
 // RE-EXPORTS
 // =============================================================================
 
 // -----------------------------------------------------------------------------
-use context_entry::*;
-pub use described::*;
-pub use diagnostic::*;
-use error_metadata::*;
+#[cfg(feature = "backtrace")]
+pub(crate) use backtrace::*;
+#[cfg(feature = "alloc")]
+pub(crate) use context::*;
+pub(crate) use description::*;
+pub(crate) use location::*;

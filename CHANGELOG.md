@@ -14,6 +14,21 @@ release during this time, including patch releases.
 
 - `ErrorKind` now supports having attached associated data.
 - `Description` now supports `FnOnce() -> D`, to allow for lazy descriptions.
+- Whether to `Arc`/`Box`/`Rc` is now a decision the end-user can make.
+- `Described`, `Detailed`, `Diagnostics`, and `Enveloped` can be configured to
+  capture location information now.
+- Description data is now able to capture static strings if not configured to
+  have the alloc feature.
+- Errors now return error sources by looking through the context information.
+- Added `ContextEntry` type to grant access to context information.
+- Context information can be asked to attempt to downcast to the underlying
+  type (fallibly).
+- You can now access information from an envelope if desired (`description()`,
+  `location()`, `context()`, etc).
+- There is now one envelope implementation, `ConfigurableEnvelope`. The other
+  pre-existing envelopes are now type aliases to this one envelope.
+- Added new `Options`, `Enabled`, and `Disabled` types for configuring the
+  configurable envelope.
 
 ### Breaking Change
 
@@ -21,6 +36,11 @@ release during this time, including patch releases.
 - `StaticString` was renamed to `Description`.
 - `Description` no longer requires `Send`, `Sync`, or `'static`.
 - `Description::try_borrow` was removed, and `Description::into_borrowed` added.
+- Renamed `envelopes` to `envelope` (singular).
+- Removed `Located`, because it's the same as `Enveloped<K, Enabled>`.
+- `Context` was changed to require the `Any` supertrait.
+- `ErrorEnvelope` was renamed to `Envelope` to match other similar trait naming
+  conventions in the crate.
 
 ## [0.0.2] - 2026-11-20
 

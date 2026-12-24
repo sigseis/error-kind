@@ -72,7 +72,7 @@ This pattern allows us to mark-up functions with diagnostic detail, and in relea
 pub struct Error {
     // To capture diagnostics, wrap the error kind in an envelope.
     //      ***This is the only thing we need to change!***
-    envelope: error_kind::envelopes::Diagnostic<ErrorKind>,
+    envelope: Box<error_kind::envelope::Diagnostic<ErrorKind>>,
 }
 
 // - - - - - - - - - - - - - - - - snip - - - - - - - - - - - - - - - -
@@ -80,14 +80,14 @@ pub struct Error {
 // Now, the error displays differently (with no other changes!):
 assert_eq!(
     parse_u64("").unwrap_err().to_string(),
-    "empty data",
+    "error: empty data",
 );
 assert_eq!(
     parse_u64("abc").unwrap_err().to_string(),
     concat!(
-        "invalid data\n",
+        "error: invalid data\n",
         "\n",
-        "with context:\n",
+        "context:\n",
         "╰─ failed to parse: 'abc'",
     ),
 );
@@ -100,12 +100,11 @@ You can expose the underlying error kind for your users to inspect.
 
 #[derive(Clone, Debug, error_kind::Error)]
 pub struct Error {
-    envelope: error_kind::envelopes::Diagnostic<ErrorKind>,
+    envelope: Box<error_kind::envelope::Diagnostic<ErrorKind>>,
 }
 
 impl Error {
     pub fn error_kind(&self) -> ErrorKind {
-        use crate::error_kind::envelopes::ErrorEnvelope;
         self.envelope.error_kind()
     }
 }
@@ -151,7 +150,7 @@ pub enum ErrorKind {
 #[derive(Clone, Debug, error_kind::Error)]
 pub struct Error {
     #[cfg(feature = "debug")]
-    envelope: error_kind::envelopes::Diagnostic<ErrorKind>,
+    envelope: Box<error_kind::envelope::Diagnostic<ErrorKind>>,
 
     #[cfg(not(feature = "debug"))]
     envelope: ErrorKind,
@@ -202,7 +201,7 @@ pub enum ErrorDomain {
 #[derive(Clone, Debug, error_kind::Error)]
 #[error(domains(ErrorDomain))] // Register the domain.
 pub struct Error<K: ErrorKind = ErrorDomain> {
-    envelope: error_kind::envelopes::Diagnostic<K>,
+    envelope: Box<error_kind::envelope::Diagnostic<K>>,
 }
 
 // Specific functions can still explicitly limit their error kind:
@@ -212,12 +211,6 @@ fn parse_u64(data: &str) -> Result<u64, Error<ParseErrorKind>> {
         .with_context(|| format!(r#"failed to parse: "{data}""#))
 }
 fn read_file(file: &Path) -> Result<String, Error<ReadErrorKind>> {
-    # use std::borrow::Borrow;
-    # match file.as_os_str().to_string_lossy().borrow() {
-    #     "non-existent" => Err(Error::new(ReadErrorKind::FileNotFound)),
-    #     "bad-content" => Ok(String::from("abc")),
-    #     _ => todo!(),
-    # }
     // ...
 }
 
@@ -234,18 +227,18 @@ fn general_function(file: &Path) -> Result<u64, Error> {
 assert_eq!(
     general_function(Path::new("non-existent")).unwrap_err().to_string(),
     concat!(
-        r#"read error: file not found"#, '\n',
+        r#"error: read error: file not found"#, '\n',
         '\n',
-        r#"with context:"#, '\n',
+        r#"context:"#, '\n',
         r#"╰─ while reading file: "non-existent""#,
     ),
 );
 assert_eq!(
     general_function(Path::new("bad-content")).unwrap_err().to_string(),
     concat!(
-        r#"parse error: invalid data"#, '\n',
+        r#"error: parse error: invalid data"#, '\n',
         '\n',
-        r#"with context:"#, '\n',
+        r#"context:"#, '\n',
         r#"├─ failed to parse: "abc""#, '\n',
         r#"╰─ while reading file: "bad-content""#,
     ),
@@ -255,64 +248,6 @@ assert_eq!(
 You can create multiple domains, and they can automatically compose into other superset domains.
 
 See the [`ErrorDomain`](https://docs.rs/error-kind/latest/error_kind/trait.ErrorDomain.html) documentation for more information.
-</details>
-
-
-<details>
-<summary><strong>Alternate display formats show file & line numbers.</strong></summary>
-
-Normal formatting doesn't print file and line numbers, because that may confuse end-users. However, it can still be printed by using the alternate formatting (`{error:#}`).
-
-*This depends on using envelopes that can capture this information.*
-
-```rust
-use error_kind::{ResultExt, TrivialError};
-
-#[derive(Copy, Clone, Debug, error_kind::ErrorKind, Eq, PartialEq)]
-pub enum ErrorKind {
-    EmptyData,
-    InvalidData,
-    // ...
-}
-
-#[derive(Clone, Debug, error_kind::Error)]
-pub struct Error {
-    // Use an envelope that can capture file/line.
-    envelope: error_kind::envelopes::Diagnostic<ErrorKind>,
-}
-
-// Example function using our error type:
-fn parse_u64(data: &str) -> Result<u64, Error> {
-    if data.is_empty() {
-        return Err(Error::new(ErrorKind::EmptyData));
-    }
-
-    u64::from_str_radix(data, 10)
-        .map_err(|_| Error::new(ErrorKind::InvalidData))
-        .with_context(|| format!("failed to parse: '{data}'"))
-}
-
-// Some example error displays:
-assert_eq!(
-    format!("{:#}", parse_u64("").unwrap_err()),
-    concat!(
-        "empty data\n",
-        "  at error-kind/src/README.md:23:20",
-    ),
-);
-assert_eq!(
-    format!("{:#}", parse_u64("abc").unwrap_err()),
-    concat!(
-        "invalid data\n",
-        "  at error-kind/src/README.md:27:22\n",
-        "\n",
-        "with context:\n",
-        "╰─ failed to parse: 'abc'\n",
-        "   at error-kind/src/README.md:28:10",
-    ),
-);
-```
-
 </details>
 
 <details>
@@ -333,7 +268,6 @@ use error_kind::error;
 #[error("while attempting to read '{file:?}'")]
 fn process_file(file: &Path) -> Result<String, MyError> {
     let contents = read_file(file)?; // Some other helper function.
-    # todo!("{contents}");
     // ...
 }
 ```
@@ -347,7 +281,6 @@ fn process_file(file: &Path) -> Result<String, MyError> {
     use error_kind::ResultExt;
     fn __process_file(file: &Path) -> Result<String, MyError> {
         // ... Original function body here ...
-        # todo!()
     };
     __process_file(file)
         .with_context(|| format!("while attempting to read '{file:?}'"))
@@ -371,7 +304,6 @@ fn process_data(data: &str) -> Result<u64, MyError> {
         )),
         "0" => return Err(MyError::new(MyErrorKind::UnexpectedZero)),
         _ => // ... actually process the data ...
-        # todo!(),
     }
 }
 ```
@@ -401,7 +333,6 @@ fn process_data(data: &str) -> Result<u64, MyError> {
         ),
         "0" => return Err!(MyErrorKind::UnexpectedZero),
         _ => // ... actually process the data ...
-        # todo!(),
     }
 }
 ```

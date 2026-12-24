@@ -87,18 +87,23 @@ pub(super) fn expand_derive_macro(input: &DeriveInput) -> Result<TokenStream> {
     let core_error_impl = config.prepare_item(
         &[TraitKind::CoreError, TraitKind::Error],
         quote! {
-            impl #impl_generics ::core::error::Error for #ident #type_generics #where_clause {}
+            impl #impl_generics ::core::error::Error for #ident #type_generics #where_clause {
+                #[inline]
+                fn source(&self) -> Option<&(dyn core::error::Error + 'static)> {
+                    #crate_path::envelope::Envelope::source(&self.#error_kind_member)
+                }
+            }
         },
     );
     let this_error_impl = config.prepare_item(
         &[TraitKind::ThisError, TraitKind::Error],
         quote! {
             impl #impl_generics #crate_path::Error for #ident #type_generics #where_clause {
-                type Kind = <#error_kind_type as #crate_path::envelopes::ErrorEnvelope>::Kind;
+                type Kind = <#error_kind_type as #crate_path::envelope::Envelope>::Kind;
 
                 #[inline]
                 fn error_kind(&self) -> Self::Kind {
-                    #crate_path::envelopes::ErrorEnvelope::error_kind(&self.#error_kind_member)
+                    #crate_path::envelope::Envelope::error_kind(&self.#error_kind_member)
                 }
             }
         },

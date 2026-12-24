@@ -33,7 +33,7 @@ fn expand_from_impls(
         });
         if idx == error_field.try_into().unwrap() {
             quote! {
-                #crate_path::envelopes::ErrorEnvelope::convert(value.#accessor)
+                #crate_path::envelope::Envelope::convert(value.#accessor)
             }
         } else {
             quote! {
@@ -62,7 +62,7 @@ fn expand_trivial_error_impl(
             #[track_caller]
             #[inline]
             fn new(error_kind: Self::Kind) -> Self {
-                Self(#crate_path::envelopes::ErrorEnvelope::new(error_kind))
+                Self(#crate_path::envelope::Envelope::new(error_kind))
             }
 
             #[track_caller]
@@ -71,7 +71,7 @@ fn expand_trivial_error_impl(
             where
                 D: #crate_path::details::Description,
             {
-                Self(#crate_path::envelopes::ErrorEnvelope::with_description(error_kind, description))
+                Self(#crate_path::envelope::Envelope::with_description(error_kind, description))
             }
         }
     ))

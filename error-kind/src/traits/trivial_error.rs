@@ -29,9 +29,9 @@ pub trait TrivialError: Error {
     /// Construct a new error with the provided `error_kind` and `description`.
     ///
     /// The description will only be captured if your error type is configured
-    /// to collect description information. See [`envelopes`] for more details.
+    /// to collect description information. See [`envelope`] for more details.
     ///
-    /// [`envelopes`]: crate::envelopes
+    /// [`envelope`]: crate::envelope
     fn with_description<D>(error_kind: Self::Kind, description: D) -> Self
     where
         D: Description;
