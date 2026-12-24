@@ -13,7 +13,7 @@
 The most basic usage of `error-kind` is with a simple error/kind combo.
 
 ```rust
-use error_kind::{ResultExt, TrivialError};
+use error_kind::{ErrorContext, ResultExt, TrivialError};
 
 #[derive(Copy, Clone, Debug, error_kind::ErrorKind, Eq, PartialEq)]
 pub enum ErrorKind {
@@ -34,7 +34,7 @@ fn parse_u64(data: &str) -> Result<u64, Error> {
     }
 
     u64::from_str_radix(data, 10)
-        .map_err(|_| Error::new(ErrorKind::InvalidData))
+        .map_err_kind(ErrorKind::InvalidData)
         .with_context(|| format!("failed to parse: '{data}'"))
 }
 
@@ -59,7 +59,7 @@ Whether a type uses diagnostics information is suggested to the compiler via two
 This pattern allows us to mark-up functions with diagnostic detail, and in release mode have the best chance of the compiler stripping it away (while not sacrificing developer convenience).
 
 ```rust
-# use error_kind::{ResultExt, TrivialError};
+# use error_kind::{ErrorContext, ResultExt, TrivialError};
 # #[derive(Copy, Clone, Debug, error_kind::ErrorKind, Eq, PartialEq)]
 # pub enum ErrorKind { EmptyData, InvalidData }
 # fn parse_u64(data: &str) -> Result<u64, Error> {
@@ -100,7 +100,7 @@ assert_eq!(
 You can expose the underlying error kind for your users to inspect.
 
 ```rust
-# use error_kind::{ResultExt, TrivialError};
+# use error_kind::{ErrorContext, ResultExt, TrivialError};
 # #[derive(Copy, Clone, Debug, error_kind::ErrorKind, Eq, PartialEq)]
 # pub enum ErrorKind { EmptyData, InvalidData }
 # fn parse_u64(data: &str) -> Result<u64, Error> {
@@ -108,7 +108,7 @@ You can expose the underlying error kind for your users to inspect.
 #         return Err(Error::new(ErrorKind::EmptyData));
 #     }
 #     u64::from_str_radix(data, 10)
-#         .map_err(|_| Error::new(ErrorKind::InvalidData))
+#         .map_err_kind(ErrorKind::InvalidData)
 #         .with_context(|| format!("failed to parse: '{data}'"))
 # }
 // - - - - - - - - - - - - - - - - snip - - - - - - - - - - - - - - - -
@@ -190,7 +190,7 @@ You can compose them together by creating an [`ErrorDomain`].
 
 ```rust
 # use std::path::Path;
-use error_kind::{error, ErrorKind, ResultExt, TrivialError};
+use error_kind::{error, ErrorContext, ErrorKind, ResultExt, TrivialError};
 
 #[derive(Copy, Clone, Debug, ErrorKind, Eq, PartialEq)]
 pub enum ParseErrorKind {
@@ -313,7 +313,7 @@ Semantically, this is equivalent to rewriting the function like so:
 use error_kind::error;
 
 fn process_file(file: &Path) -> Result<String, MyError> {
-    use error_kind::ResultExt;
+    use error_kind::ErrorContext;
     fn __process_file(file: &Path) -> Result<String, MyError> {
         // ... Original function body here ...
         # todo!()

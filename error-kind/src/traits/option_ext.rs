@@ -1,9 +1,19 @@
 // =============================================================================
+// MODULES
+// =============================================================================
+
+// -----------------------------------------------------------------------------
+#[cfg(all(feature = "backtrace", feature = "macros"))]
+#[cfg(test)]
+#[path = "option_ext.tests.rs"]
+mod tests;
+
+// =============================================================================
 // USES
 // =============================================================================
 
 // -----------------------------------------------------------------------------
-use crate::{Context, Error, ErrorKind, TrivialError};
+use crate::{Context, Error, TrivialError};
 
 // =============================================================================
 // SEALED
@@ -12,19 +22,67 @@ use crate::{Context, Error, ErrorKind, TrivialError};
 // -----------------------------------------------------------------------------
 mod sealed {
     pub trait Sealed {}
-    impl<E: super::Error> Sealed for Option<E> {}
+    impl<T> Sealed for Option<T> {}
 }
 
 // =============================================================================
 // TRAITS
 // =============================================================================
 
-/// Extension functions for `Option<T>` when `T` is an [`Error`].
+/// Extension functions for `Option<T>` relating to the error-kind crate.
 pub trait OptionExt: sealed::Sealed {
     /// The error type associated with this option (`Some(_)`).
-    type Error: Error;
+    type Value: Sized;
 
-    /// Convert an option from some foreign error, capturing the error context.
+    /// Convert `Some` to `Ok(value)`, or constructs an `Err` containing an
+    /// error with the provided error kind.
+    ///
+    /// This is equivalent to the following code:
+    ///
+    /// ```
+    /// # use error_kind::{Error, ErrorContext, ErrorKind, ResultExt, TrivialError};
+    /// # #[derive(Clone, Copy, Debug, ErrorKind)]
+    /// # enum MyErrorKind { Variant }
+    /// # #[derive(Clone, Copy, Debug, Error)]
+    /// # struct TargetError(MyErrorKind);
+    /// # let option = Option::<String>::None;
+    /// # let error_kind = MyErrorKind::Variant;
+    /// # let end_result: Result<String, TargetError> =
+    /// match option {
+    ///     Some(value) => Ok(value),
+    ///     None => Err(TargetError::new(error_kind.into())),
+    /// }
+    /// # ;
+    /// ```
+    fn ok_or_err_kind<EK>(self, error_kind: impl Into<EK::Kind>) -> Result<Self::Value, EK>
+    where
+        EK: Error + TrivialError;
+
+    /// Maps any `Some` value to an error with the provided error kind.
+    ///
+    /// This is equivalent to the following code:
+    ///
+    /// ```
+    /// # use error_kind::{Error, ErrorContext, ErrorKind, ResultExt, TrivialError};
+    /// # #[derive(Clone, Copy, Debug, ErrorKind)]
+    /// # enum MyErrorKind { Variant }
+    /// # #[derive(Clone, Copy, Debug, Error)]
+    /// # struct TargetError(MyErrorKind);
+    /// # let option = Option::<std::io::Error>::None;
+    /// # let error_kind = MyErrorKind::Variant;
+    /// # let end_option: Option<TargetError> =
+    /// match option {
+    ///     Some(_value) => Some(TargetError::new(error_kind.into())),
+    ///     None => None,
+    /// }
+    /// # ;
+    /// ```
+    fn map_to_err_kind<EK>(self, error_kind: impl Into<EK::Kind>) -> Option<EK>
+    where
+        EK: Error + TrivialError;
+
+    /// Maps any `Some` value to an error with the provided error kind,
+    /// capturing whatever was originally in `Some` as context information.
     ///
     /// This is equivalent to the following code:
     ///
@@ -45,48 +103,10 @@ pub trait OptionExt: sealed::Sealed {
     /// }
     /// # ;
     /// ```
-    fn capture<E, K>(error_kind: K, option: Option<E>) -> Self
+    fn map_to_err_kind_with_context<EK>(self, error_kind: impl Into<EK::Kind>) -> Option<EK>
     where
-        E: Context,
-        K: ErrorKind + Into<<Self::Error as Error>::Kind>,
-        Self::Error: TrivialError;
-
-    /// Convert an option from some foreign error.
-    ///
-    /// This is equivalent to the following code:
-    ///
-    /// ```
-    /// # use error_kind::{Error, ErrorContext, ErrorKind, ResultExt, TrivialError};
-    /// # #[derive(Clone, Copy, Debug, ErrorKind)]
-    /// # enum MyErrorKind { Variant }
-    /// # #[derive(Clone, Copy, Debug, Error)]
-    /// # struct TargetError(MyErrorKind);
-    /// # let option = Option::<std::io::Error>::None;
-    /// # let error_kind = MyErrorKind::Variant;
-    /// # let end_option: Option<TargetError> =
-    /// match option {
-    ///     Some(error) => Some(TargetError::new(error_kind.into())),
-    ///     None => None,
-    /// }
-    /// # ;
-    /// ```
-    fn convert<E, K>(error_kind: K, option: Option<E>) -> Self
-    where
-        E: Context,
-        K: ErrorKind + Into<<Self::Error as Error>::Kind>,
-        Self::Error: TrivialError;
-
-    /// Provide human-readable information about why an error occurred.
-    ///
-    /// This is a wrapper which redirects to [`ErrorContext::with_context`] for
-    /// the wrapped `Some(value)`. If the `Option` is `None`, this information
-    /// is discarded.
-    ///
-    /// [`ErrorContext::with_context`]: crate::ErrorContext::with_context
-    fn with_context<C, F>(self, context: F) -> Self
-    where
-        C: Context,
-        F: FnOnce() -> C;
+        Self::Value: Context,
+        EK: Error + TrivialError;
 }
 
 // =============================================================================
@@ -94,53 +114,46 @@ pub trait OptionExt: sealed::Sealed {
 // =============================================================================
 
 // -----------------------------------------------------------------------------
-impl<E> OptionExt for Option<E>
-where
-    E: Error,
-{
-    type Error = E;
+impl<T> OptionExt for Option<T> {
+    type Value = T;
 
     #[allow(clippy::manual_map)] // Messes with #[track_caller]
     #[track_caller]
     #[inline]
-    fn capture<E2, K>(error_kind: K, option: Option<E2>) -> Self
+    fn ok_or_err_kind<EK>(self, error_kind: impl Into<EK::Kind>) -> Result<Self::Value, EK>
     where
-        E2: Context,
-        K: ErrorKind + Into<<Self::Error as Error>::Kind>,
-        Self::Error: TrivialError,
-    {
-        match option {
-            Some(err) => Some(Self::Error::new(error_kind.into()).with_context(|| err)),
-            None => None,
-        }
-    }
-
-    #[allow(clippy::manual_map)] // Messes with #[track_caller]
-    #[track_caller]
-    #[inline]
-    fn convert<E2, K>(error_kind: K, option: Option<E2>) -> Self
-    where
-        E2: Context,
-        K: ErrorKind + Into<<Self::Error as Error>::Kind>,
-        Self::Error: TrivialError,
-    {
-        match option {
-            Some(_) => Some(Self::Error::new(error_kind.into())),
-            None => None,
-        }
-    }
-
-    #[allow(clippy::manual_map)] // Messes with #[track_caller]
-    #[track_caller]
-    #[inline]
-    fn with_context<C, F>(self, context: F) -> Self
-    where
-        C: Context,
-        F: FnOnce() -> C,
+        EK: Error + TrivialError,
     {
         match self {
+            Some(value) => Ok(value),
+            None => Err(EK::new(error_kind.into())),
+        }
+    }
+
+    #[allow(clippy::manual_map)] // Messes with #[track_caller]
+    #[track_caller]
+    #[inline]
+    fn map_to_err_kind<EK>(self, error_kind: impl Into<EK::Kind>) -> Option<EK>
+    where
+        EK: Error + TrivialError,
+    {
+        match self {
+            Some(_err) => Some(EK::new(error_kind.into())),
             None => None,
-            Some(err) => Some(err.with_context(context)),
+        }
+    }
+
+    #[allow(clippy::manual_map)] // Messes with #[track_caller]
+    #[track_caller]
+    #[inline]
+    fn map_to_err_kind_with_context<EK>(self, error_kind: impl Into<EK::Kind>) -> Option<EK>
+    where
+        Self::Value: Context,
+        EK: Error + TrivialError,
+    {
+        match self {
+            Some(err) => Some(EK::new(error_kind.into()).with_context(|| err)),
+            None => None,
         }
     }
 }
