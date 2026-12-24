@@ -13,7 +13,7 @@ use crate::SimpleErrorKind;
 #[derive(Clone, Debug, error_kind::Error, PartialEq)]
 struct DiagnosticErrorTmpl<T> {
     #[error_kind]
-    error_kind: error_kind::envelopes::Diagnostic<SimpleErrorKind>,
+    error_kind: error_kind::envelope::Diagnostic<SimpleErrorKind>,
     _other_data: T,
 }
 
@@ -21,17 +21,17 @@ struct DiagnosticErrorTmpl<T> {
 impl<T: Default> DiagnosticErrorTmpl<T> {
     #[track_caller]
     pub fn new(error_kind: SimpleErrorKind) -> Self {
-        use error_kind::envelopes::ErrorEnvelope;
+        use error_kind::envelope::Envelope;
         Self {
-            error_kind: ErrorEnvelope::new(error_kind),
+            error_kind: Envelope::new(error_kind),
             _other_data: Default::default(),
         }
     }
     #[track_caller]
     pub fn with_description(error_kind: SimpleErrorKind, s: impl Into<String>) -> Self {
-        use error_kind::envelopes::ErrorEnvelope;
+        use error_kind::envelope::Envelope;
         Self {
-            error_kind: ErrorEnvelope::with_description(error_kind, s.into()),
+            error_kind: Envelope::with_description(error_kind, s.into()),
             _other_data: Default::default(),
         }
     }
@@ -58,7 +58,7 @@ impl<T: std::fmt::Debug + Default> error_kind::TrivialError for DiagnosticErrorT
 #[derive(Clone, Debug, error_kind::Error, PartialEq)]
 struct DiagnosticErrorTmplAlt {
     #[error_kind]
-    error_kind: error_kind::envelopes::Diagnostic<SimpleErrorKind>,
+    error_kind: error_kind::envelope::Diagnostic<SimpleErrorKind>,
     _other_data: bool,
 }
 

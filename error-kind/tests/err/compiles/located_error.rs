@@ -3,6 +3,7 @@
 // =============================================================================
 
 // -----------------------------------------------------------------------------
+use error_kind::envelope::Enabled;
 use error_kind::{Err, Error, ErrorContext, ErrorKind, TrivialError, error};
 
 // =============================================================================
@@ -11,7 +12,7 @@ use error_kind::{Err, Error, ErrorContext, ErrorKind, TrivialError, error};
 
 // -----------------------------------------------------------------------------
 #[derive(Clone, Copy, Debug, ErrorKind, Eq, Hash, Ord, PartialEq, PartialOrd)]
-enum LocatedErrorKind {
+enum EnvelopedErrorKind {
     Error1,
     Error2,
     Error3,
@@ -21,8 +22,8 @@ enum LocatedErrorKind {
 // A located error will collect the error location information.
 // -----------------------------------------------------------------------------
 #[derive(Clone, Debug, Error, PartialEq)]
-struct LocatedError {
-    error_kind: error_kind::envelopes::Located<LocatedErrorKind>,
+struct EnvelopedError {
+    error_kind: error_kind::envelope::Enveloped<EnvelopedErrorKind, Enabled>,
 }
 
 // =============================================================================
@@ -40,31 +41,31 @@ struct LocatedError {
 fn plain() {
     const WITH_MACRO_OFFSET: u32 = 1;
     const WITH_MACRO_LINE: u32 = line!() + 3;
-    fn with_macro(idx: u32) -> Result<(), LocatedError> {
+    fn with_macro(idx: u32) -> Result<(), EnvelopedError> {
         match idx {
-            1 => Err!(LocatedErrorKind::Error1),
-            2 => Err!(LocatedErrorKind::Error2),
-            3 => Err!(LocatedErrorKind::Error3),
+            1 => Err!(EnvelopedErrorKind::Error1),
+            2 => Err!(EnvelopedErrorKind::Error2),
+            3 => Err!(EnvelopedErrorKind::Error3),
             _ => Ok(()),
         }
     }
     const WITH_MACRO_TRAILING_COMMA_OFFSET: u32 = 1;
     const WITH_MACRO_TRAILING_COMMA_LINE: u32 = line!() + 3;
-    fn with_macro_trailing_comma(idx: u32) -> Result<(), LocatedError> {
+    fn with_macro_trailing_comma(idx: u32) -> Result<(), EnvelopedError> {
         match idx {
-            1 => Err!(LocatedErrorKind::Error1,),
-            2 => Err!(LocatedErrorKind::Error2,),
-            3 => Err!(LocatedErrorKind::Error3,),
+            1 => Err!(EnvelopedErrorKind::Error1,),
+            2 => Err!(EnvelopedErrorKind::Error2,),
+            3 => Err!(EnvelopedErrorKind::Error3,),
             _ => Ok(()),
         }
     }
     const WITHOUT_MACRO_OFFSET: u32 = 1;
     const WITHOUT_MACRO_LINE: u32 = line!() + 3;
-    fn without_macro(idx: u32) -> Result<(), LocatedError> {
+    fn without_macro(idx: u32) -> Result<(), EnvelopedError> {
         match idx {
-            1 => Err(LocatedError::new(LocatedErrorKind::Error1)),
-            2 => Err(LocatedError::new(LocatedErrorKind::Error2)),
-            3 => Err(LocatedError::new(LocatedErrorKind::Error3)),
+            1 => Err(EnvelopedError::new(EnvelopedErrorKind::Error1)),
+            2 => Err(EnvelopedError::new(EnvelopedErrorKind::Error2)),
+            3 => Err(EnvelopedError::new(EnvelopedErrorKind::Error3)),
             _ => Ok(()),
         }
     }
@@ -76,19 +77,19 @@ fn plain() {
         with_macro(1),
         with_macro_trailing_comma(1),
         without_macro(1),
-        Err(LocatedError::new(LocatedErrorKind::Error1)),
+        Err(EnvelopedError::new(EnvelopedErrorKind::Error1)),
     );
     assert_multi_eq!(
         with_macro(2),
         with_macro_trailing_comma(2),
         without_macro(2),
-        Err(LocatedError::new(LocatedErrorKind::Error2)),
+        Err(EnvelopedError::new(EnvelopedErrorKind::Error2)),
     );
     assert_multi_eq!(
         with_macro(3),
         with_macro_trailing_comma(3),
         without_macro(3),
-        Err(LocatedError::new(LocatedErrorKind::Error3)),
+        Err(EnvelopedError::new(EnvelopedErrorKind::Error3)),
     );
 
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -98,7 +99,7 @@ fn plain() {
     assert_alt_err!(
         with_macro(1),
         concat!(
-            "error1\n",
+            "error: error1\n",
             "  at {file}:{line}:18",
         ),
         file = file!(),
@@ -108,7 +109,7 @@ fn plain() {
     assert_alt_err!(
         with_macro(2),
         concat!(
-            "error2\n",
+            "error: error2\n",
             "  at {file}:{line}:18",
         ),
         file = file!(),
@@ -118,7 +119,7 @@ fn plain() {
     assert_alt_err!(
         with_macro(3),
         concat!(
-            "error3\n",
+            "error: error3\n",
             "  at {file}:{line}:18",
         ),
         file = file!(),
@@ -132,7 +133,7 @@ fn plain() {
     assert_alt_err!(
         with_macro_trailing_comma(1),
         concat!(
-            "error1\n",
+            "error: error1\n",
             "  at {file}:{line}:18",
         ),
         file = file!(),
@@ -142,7 +143,7 @@ fn plain() {
     assert_alt_err!(
         with_macro_trailing_comma(2),
         concat!(
-            "error2\n",
+            "error: error2\n",
             "  at {file}:{line}:18",
         ),
         file = file!(),
@@ -152,7 +153,7 @@ fn plain() {
     assert_alt_err!(
         with_macro_trailing_comma(3),
         concat!(
-            "error3\n",
+            "error: error3\n",
             "  at {file}:{line}:18",
         ),
         file = file!(),
@@ -166,7 +167,7 @@ fn plain() {
     assert_alt_err!(
         without_macro(1),
         concat!(
-            "error1\n",
+            "error: error1\n",
             "  at {file}:{line}:22",
         ),
         file = file!(),
@@ -176,7 +177,7 @@ fn plain() {
     assert_alt_err!(
         without_macro(2),
         concat!(
-            "error2\n",
+            "error: error2\n",
             "  at {file}:{line}:22",
         ),
         file = file!(),
@@ -186,7 +187,7 @@ fn plain() {
     assert_alt_err!(
         without_macro(3),
         concat!(
-            "error3\n",
+            "error: error3\n",
             "  at {file}:{line}:22",
         ),
         file = file!(),
@@ -199,38 +200,38 @@ fn plain() {
 fn with_description() {
     const WITH_MACRO_OFFSET: u32 = 1;
     const WITH_MACRO_LINE: u32 = line!() + 3;
-    fn with_macro(idx: u32) -> Result<(), LocatedError> {
+    fn with_macro(idx: u32) -> Result<(), EnvelopedError> {
         match idx {
-            1 => Err!(LocatedErrorKind::Error1, "example description a"),
-            2 => Err!(LocatedErrorKind::Error2, "example description b"),
-            3 => Err!(LocatedErrorKind::Error3, "example description c"),
+            1 => Err!(EnvelopedErrorKind::Error1, "example description a"),
+            2 => Err!(EnvelopedErrorKind::Error2, "example description b"),
+            3 => Err!(EnvelopedErrorKind::Error3, "example description c"),
             _ => Ok(()),
         }
     }
     const WITH_MACRO_TRAILING_COMMA_OFFSET: u32 = 1;
     const WITH_MACRO_TRAILING_COMMA_LINE: u32 = line!() + 3;
-    fn with_macro_trailing_comma(idx: u32) -> Result<(), LocatedError> {
+    fn with_macro_trailing_comma(idx: u32) -> Result<(), EnvelopedError> {
         match idx {
-            1 => Err!(LocatedErrorKind::Error1, "example description a",),
-            2 => Err!(LocatedErrorKind::Error2, "example description b",),
-            3 => Err!(LocatedErrorKind::Error3, "example description c",),
+            1 => Err!(EnvelopedErrorKind::Error1, "example description a",),
+            2 => Err!(EnvelopedErrorKind::Error2, "example description b",),
+            3 => Err!(EnvelopedErrorKind::Error3, "example description c",),
             _ => Ok(()),
         }
     }
     const WITHOUT_MACRO_OFFSET: u32 = 4;
     const WITHOUT_MACRO_LINE: u32 = line!() + 3;
-    fn without_macro(idx: u32) -> Result<(), LocatedError> {
+    fn without_macro(idx: u32) -> Result<(), EnvelopedError> {
         match idx {
-            1 => Err(LocatedError::with_description(
-                LocatedErrorKind::Error1,
+            1 => Err(EnvelopedError::with_description(
+                EnvelopedErrorKind::Error1,
                 "example description a",
             )),
-            2 => Err(LocatedError::with_description(
-                LocatedErrorKind::Error2,
+            2 => Err(EnvelopedError::with_description(
+                EnvelopedErrorKind::Error2,
                 "example description b",
             )),
-            3 => Err(LocatedError::with_description(
-                LocatedErrorKind::Error3,
+            3 => Err(EnvelopedError::with_description(
+                EnvelopedErrorKind::Error3,
                 "example description c",
             )),
             _ => Ok(()),
@@ -244,19 +245,19 @@ fn with_description() {
         with_macro(1),
         with_macro_trailing_comma(1),
         without_macro(1),
-        Err(LocatedError::new(LocatedErrorKind::Error1)),
+        Err(EnvelopedError::new(EnvelopedErrorKind::Error1)),
     );
     assert_multi_eq!(
         with_macro(2),
         with_macro_trailing_comma(2),
         without_macro(2),
-        Err(LocatedError::new(LocatedErrorKind::Error2)),
+        Err(EnvelopedError::new(EnvelopedErrorKind::Error2)),
     );
     assert_multi_eq!(
         with_macro(3),
         with_macro_trailing_comma(3),
         without_macro(3),
-        Err(LocatedError::new(LocatedErrorKind::Error3)),
+        Err(EnvelopedError::new(EnvelopedErrorKind::Error3)),
     );
 
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -266,7 +267,7 @@ fn with_description() {
     assert_alt_err!(
         with_macro(1),
         concat!(
-            "error1\n",
+            "error: error1\n",
             "  at {file}:{line}:18",
         ),
         file = file!(),
@@ -276,7 +277,7 @@ fn with_description() {
     assert_alt_err!(
         with_macro(2),
         concat!(
-            "error2\n",
+            "error: error2\n",
             "  at {file}:{line}:18",
         ),
         file = file!(),
@@ -286,7 +287,7 @@ fn with_description() {
     assert_alt_err!(
         with_macro(3),
         concat!(
-            "error3\n",
+            "error: error3\n",
             "  at {file}:{line}:18",
         ),
         file = file!(),
@@ -300,7 +301,7 @@ fn with_description() {
     assert_alt_err!(
         with_macro_trailing_comma(1),
         concat!(
-            "error1\n",
+            "error: error1\n",
             "  at {file}:{line}:18",
         ),
         file = file!(),
@@ -310,7 +311,7 @@ fn with_description() {
     assert_alt_err!(
         with_macro_trailing_comma(2),
         concat!(
-            "error2\n",
+            "error: error2\n",
             "  at {file}:{line}:18",
         ),
         file = file!(),
@@ -320,7 +321,7 @@ fn with_description() {
     assert_alt_err!(
         with_macro_trailing_comma(3),
         concat!(
-            "error3\n",
+            "error: error3\n",
             "  at {file}:{line}:18",
         ),
         file = file!(),
@@ -334,7 +335,7 @@ fn with_description() {
     assert_alt_err!(
         without_macro(1),
         concat!(
-            "error1\n",
+            "error: error1\n",
             "  at {file}:{line}:22",
         ),
         file = file!(),
@@ -344,7 +345,7 @@ fn with_description() {
     assert_alt_err!(
         without_macro(2),
         concat!(
-            "error2\n",
+            "error: error2\n",
             "  at {file}:{line}:22",
         ),
         file = file!(),
@@ -354,7 +355,7 @@ fn with_description() {
     assert_alt_err!(
         without_macro(3),
         concat!(
-            "error3\n",
+            "error: error3\n",
             "  at {file}:{line}:22",
         ),
         file = file!(),
@@ -365,32 +366,41 @@ fn with_description() {
 // -----------------------------------------------------------------------------
 #[test]
 fn with_formatted_description() {
-    const WITH_MACRO_OFFSET: u32 = 1;
+    const WITH_MACRO_OFFSET: u32 = 4;
     const WITH_MACRO_LINE: u32 = line!() + 3;
-    fn with_macro(idx: u32) -> Result<(), LocatedError> {
+    fn with_macro(idx: u32) -> Result<(), EnvelopedError> {
         match idx {
-            1 => Err!(LocatedErrorKind::Error1, "example description a: idx={idx}"),
-            2 => Err!(LocatedErrorKind::Error2, "example description b: idx={idx}"),
-            3 => Err!(LocatedErrorKind::Error3, "example description c: idx={idx}"),
+            1 => Err!(
+                EnvelopedErrorKind::Error1,
+                "example description a: idx={idx}"
+            ),
+            2 => Err!(
+                EnvelopedErrorKind::Error2,
+                "example description b: idx={idx}"
+            ),
+            3 => Err!(
+                EnvelopedErrorKind::Error3,
+                "example description c: idx={idx}"
+            ),
             _ => Ok(()),
         }
     }
     const WITH_MACRO_EXTRA_ARGS_OFFSET: u32 = 5;
     const WITH_MACRO_EXTRA_ARGS_LINE: u32 = line!() + 3;
-    fn with_macro_extra_args(idx: u32) -> Result<(), LocatedError> {
+    fn with_macro_extra_args(idx: u32) -> Result<(), EnvelopedError> {
         match idx {
             1 => Err!(
-                LocatedErrorKind::Error1,
+                EnvelopedErrorKind::Error1,
                 "example description a: idx={}",
                 idx
             ),
             2 => Err!(
-                LocatedErrorKind::Error2,
+                EnvelopedErrorKind::Error2,
                 "example description b: idx={}",
                 idx
             ),
             3 => Err!(
-                LocatedErrorKind::Error3,
+                EnvelopedErrorKind::Error3,
                 "example description c: idx={}",
                 idx
             ),
@@ -399,18 +409,18 @@ fn with_formatted_description() {
     }
     const WITHOUT_MACRO_OFFSET: u32 = 4;
     const WITHOUT_MACRO_LINE: u32 = line!() + 3;
-    fn without_macro(idx: u32) -> Result<(), LocatedError> {
+    fn without_macro(idx: u32) -> Result<(), EnvelopedError> {
         match idx {
-            1 => Err(LocatedError::with_description(
-                LocatedErrorKind::Error1,
+            1 => Err(EnvelopedError::with_description(
+                EnvelopedErrorKind::Error1,
                 format!("example description a: idx={idx}"),
             )),
-            2 => Err(LocatedError::with_description(
-                LocatedErrorKind::Error2,
+            2 => Err(EnvelopedError::with_description(
+                EnvelopedErrorKind::Error2,
                 format!("example description b: idx={idx}"),
             )),
-            3 => Err(LocatedError::with_description(
-                LocatedErrorKind::Error3,
+            3 => Err(EnvelopedError::with_description(
+                EnvelopedErrorKind::Error3,
                 format!("example description c: idx={idx}"),
             )),
             _ => Ok(()),
@@ -424,19 +434,19 @@ fn with_formatted_description() {
         with_macro(1),
         with_macro_extra_args(1),
         without_macro(1),
-        Err(LocatedError::new(LocatedErrorKind::Error1)),
+        Err(EnvelopedError::new(EnvelopedErrorKind::Error1)),
     );
     assert_multi_eq!(
         with_macro(2),
         with_macro_extra_args(2),
         without_macro(2),
-        Err(LocatedError::new(LocatedErrorKind::Error2)),
+        Err(EnvelopedError::new(EnvelopedErrorKind::Error2)),
     );
     assert_multi_eq!(
         with_macro(3),
         with_macro_extra_args(3),
         without_macro(3),
-        Err(LocatedError::new(LocatedErrorKind::Error3)),
+        Err(EnvelopedError::new(EnvelopedErrorKind::Error3)),
     );
 
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -446,7 +456,7 @@ fn with_formatted_description() {
     assert_alt_err!(
         with_macro(1),
         concat!(
-            "error1\n",
+            "error: error1\n",
             "  at {file}:{line}:18",
         ),
         file = file!(),
@@ -456,7 +466,7 @@ fn with_formatted_description() {
     assert_alt_err!(
         with_macro(2),
         concat!(
-            "error2\n",
+            "error: error2\n",
             "  at {file}:{line}:18",
         ),
         file = file!(),
@@ -466,7 +476,7 @@ fn with_formatted_description() {
     assert_alt_err!(
         with_macro(3),
         concat!(
-            "error3\n",
+            "error: error3\n",
             "  at {file}:{line}:18",
         ),
         file = file!(),
@@ -480,7 +490,7 @@ fn with_formatted_description() {
     assert_alt_err!(
         with_macro_extra_args(1),
         concat!(
-            "error1\n",
+            "error: error1\n",
             "  at {file}:{line}:18",
         ),
         file = file!(),
@@ -490,7 +500,7 @@ fn with_formatted_description() {
     assert_alt_err!(
         with_macro_extra_args(2),
         concat!(
-            "error2\n",
+            "error: error2\n",
             "  at {file}:{line}:18",
         ),
         file = file!(),
@@ -500,7 +510,7 @@ fn with_formatted_description() {
     assert_alt_err!(
         with_macro_extra_args(3),
         concat!(
-            "error3\n",
+            "error: error3\n",
             "  at {file}:{line}:18",
         ),
         file = file!(),
@@ -514,7 +524,7 @@ fn with_formatted_description() {
     assert_alt_err!(
         without_macro(1),
         concat!(
-            "error1\n",
+            "error: error1\n",
             "  at {file}:{line}:22",
         ),
         file = file!(),
@@ -524,7 +534,7 @@ fn with_formatted_description() {
     assert_alt_err!(
         without_macro(2),
         concat!(
-            "error2\n",
+            "error: error2\n",
             "  at {file}:{line}:22",
         ),
         file = file!(),
@@ -534,7 +544,7 @@ fn with_formatted_description() {
     assert_alt_err!(
         without_macro(3),
         concat!(
-            "error3\n",
+            "error: error3\n",
             "  at {file}:{line}:22",
         ),
         file = file!(),
@@ -545,34 +555,43 @@ fn with_formatted_description() {
 // -----------------------------------------------------------------------------
 #[test]
 fn with_error_context() {
-    const WITH_MACRO_OFFSET: u32 = 1;
+    const WITH_MACRO_OFFSET: u32 = 4;
     const WITH_MACRO_LINE: u32 = line!() + 4;
     #[error("additional error context")]
-    fn with_macro(idx: u32) -> Result<(), LocatedError> {
+    fn with_macro(idx: u32) -> Result<(), EnvelopedError> {
         match idx {
-            1 => Err!(LocatedErrorKind::Error1, "example description a: idx={idx}"),
-            2 => Err!(LocatedErrorKind::Error2, "example description b: idx={idx}"),
-            3 => Err!(LocatedErrorKind::Error3, "example description c: idx={idx}"),
+            1 => Err!(
+                EnvelopedErrorKind::Error1,
+                "example description a: idx={idx}"
+            ),
+            2 => Err!(
+                EnvelopedErrorKind::Error2,
+                "example description b: idx={idx}"
+            ),
+            3 => Err!(
+                EnvelopedErrorKind::Error3,
+                "example description c: idx={idx}"
+            ),
             _ => Ok(()),
         }
     }
     const WITH_MACRO_EXTRA_ARGS_OFFSET: u32 = 5;
     const WITH_MACRO_EXTRA_ARGS_LINE: u32 = line!() + 4;
     #[error("additional error context")]
-    fn with_macro_extra_args(idx: u32) -> Result<(), LocatedError> {
+    fn with_macro_extra_args(idx: u32) -> Result<(), EnvelopedError> {
         match idx {
             1 => Err!(
-                LocatedErrorKind::Error1,
+                EnvelopedErrorKind::Error1,
                 "example description a: idx={}",
                 idx
             ),
             2 => Err!(
-                LocatedErrorKind::Error2,
+                EnvelopedErrorKind::Error2,
                 "example description b: idx={}",
                 idx
             ),
             3 => Err!(
-                LocatedErrorKind::Error3,
+                EnvelopedErrorKind::Error3,
                 "example description c: idx={}",
                 idx
             ),
@@ -581,20 +600,20 @@ fn with_error_context() {
     }
     const WITHOUT_MACRO_OFFSET: u32 = 5;
     const WITHOUT_MACRO_LINE: u32 = line!() + 3;
-    fn without_macro(idx: u32) -> Result<(), LocatedError> {
+    fn without_macro(idx: u32) -> Result<(), EnvelopedError> {
         match idx {
-            1 => Err(LocatedError::with_description(
-                LocatedErrorKind::Error1,
+            1 => Err(EnvelopedError::with_description(
+                EnvelopedErrorKind::Error1,
                 format!("example description a: idx={idx}"),
             )
             .with_context(|| "additional error context")),
-            2 => Err(LocatedError::with_description(
-                LocatedErrorKind::Error2,
+            2 => Err(EnvelopedError::with_description(
+                EnvelopedErrorKind::Error2,
                 format!("example description b: idx={idx}"),
             )
             .with_context(|| "additional error context")),
-            3 => Err(LocatedError::with_description(
-                LocatedErrorKind::Error3,
+            3 => Err(EnvelopedError::with_description(
+                EnvelopedErrorKind::Error3,
                 format!("example description c: idx={idx}"),
             )
             .with_context(|| "additional error context")),
@@ -609,19 +628,19 @@ fn with_error_context() {
         with_macro(1),
         with_macro_extra_args(1),
         without_macro(1),
-        Err(LocatedError::new(LocatedErrorKind::Error1)),
+        Err(EnvelopedError::new(EnvelopedErrorKind::Error1)),
     );
     assert_multi_eq!(
         with_macro(2),
         with_macro_extra_args(2),
         without_macro(2),
-        Err(LocatedError::new(LocatedErrorKind::Error2)),
+        Err(EnvelopedError::new(EnvelopedErrorKind::Error2)),
     );
     assert_multi_eq!(
         with_macro(3),
         with_macro_extra_args(3),
         without_macro(3),
-        Err(LocatedError::new(LocatedErrorKind::Error3)),
+        Err(EnvelopedError::new(EnvelopedErrorKind::Error3)),
     );
 
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -631,7 +650,7 @@ fn with_error_context() {
     assert_alt_err!(
         with_macro(1),
         concat!(
-            "error1\n",
+            "error: error1\n",
             "  at {file}:{line}:18",
         ),
         file = file!(),
@@ -641,7 +660,7 @@ fn with_error_context() {
     assert_alt_err!(
         with_macro(2),
         concat!(
-            "error2\n",
+            "error: error2\n",
             "  at {file}:{line}:18",
         ),
         file = file!(),
@@ -651,7 +670,7 @@ fn with_error_context() {
     assert_alt_err!(
         with_macro(3),
         concat!(
-            "error3\n",
+            "error: error3\n",
             "  at {file}:{line}:18",
         ),
         file = file!(),
@@ -665,7 +684,7 @@ fn with_error_context() {
     assert_alt_err!(
         with_macro_extra_args(1),
         concat!(
-            "error1\n",
+            "error: error1\n",
             "  at {file}:{line}:18",
         ),
         file = file!(),
@@ -675,7 +694,7 @@ fn with_error_context() {
     assert_alt_err!(
         with_macro_extra_args(2),
         concat!(
-            "error2\n",
+            "error: error2\n",
             "  at {file}:{line}:18",
         ),
         file = file!(),
@@ -685,7 +704,7 @@ fn with_error_context() {
     assert_alt_err!(
         with_macro_extra_args(3),
         concat!(
-            "error3\n",
+            "error: error3\n",
             "  at {file}:{line}:18",
         ),
         file = file!(),
@@ -699,7 +718,7 @@ fn with_error_context() {
     assert_alt_err!(
         without_macro(1),
         concat!(
-            "error1\n",
+            "error: error1\n",
             "  at {file}:{line}:22",
         ),
         file = file!(),
@@ -709,7 +728,7 @@ fn with_error_context() {
     assert_alt_err!(
         without_macro(2),
         concat!(
-            "error2\n",
+            "error: error2\n",
             "  at {file}:{line}:22",
         ),
         file = file!(),
@@ -719,7 +738,7 @@ fn with_error_context() {
     assert_alt_err!(
         without_macro(3),
         concat!(
-            "error3\n",
+            "error: error3\n",
             "  at {file}:{line}:22",
         ),
         file = file!(),
@@ -730,34 +749,43 @@ fn with_error_context() {
 // -----------------------------------------------------------------------------
 #[test]
 fn with_formatted_error_context() {
-    const WITH_MACRO_OFFSET: u32 = 1;
+    const WITH_MACRO_OFFSET: u32 = 4;
     const WITH_MACRO_LINE: u32 = line!() + 4;
     #[error("additional error context: idx={idx}")]
-    fn with_macro(idx: u32) -> Result<(), LocatedError> {
+    fn with_macro(idx: u32) -> Result<(), EnvelopedError> {
         match idx {
-            1 => Err!(LocatedErrorKind::Error1, "example description a: idx={idx}"),
-            2 => Err!(LocatedErrorKind::Error2, "example description b: idx={idx}"),
-            3 => Err!(LocatedErrorKind::Error3, "example description c: idx={idx}"),
+            1 => Err!(
+                EnvelopedErrorKind::Error1,
+                "example description a: idx={idx}"
+            ),
+            2 => Err!(
+                EnvelopedErrorKind::Error2,
+                "example description b: idx={idx}"
+            ),
+            3 => Err!(
+                EnvelopedErrorKind::Error3,
+                "example description c: idx={idx}"
+            ),
             _ => Ok(()),
         }
     }
     const WITH_MACRO_EXTRA_ARGS_OFFSET: u32 = 5;
     const WITH_MACRO_EXTRA_ARGS_LINE: u32 = line!() + 4;
     #[error("additional error context: idx={}", idx)]
-    fn with_macro_extra_args(idx: u32) -> Result<(), LocatedError> {
+    fn with_macro_extra_args(idx: u32) -> Result<(), EnvelopedError> {
         match idx {
             1 => Err!(
-                LocatedErrorKind::Error1,
+                EnvelopedErrorKind::Error1,
                 "example description a: idx={}",
                 idx
             ),
             2 => Err!(
-                LocatedErrorKind::Error2,
+                EnvelopedErrorKind::Error2,
                 "example description b: idx={}",
                 idx
             ),
             3 => Err!(
-                LocatedErrorKind::Error3,
+                EnvelopedErrorKind::Error3,
                 "example description c: idx={}",
                 idx
             ),
@@ -766,20 +794,20 @@ fn with_formatted_error_context() {
     }
     const WITHOUT_MACRO_OFFSET: u32 = 5;
     const WITHOUT_MACRO_LINE: u32 = line!() + 3;
-    fn without_macro(idx: u32) -> Result<(), LocatedError> {
+    fn without_macro(idx: u32) -> Result<(), EnvelopedError> {
         match idx {
-            1 => Err(LocatedError::with_description(
-                LocatedErrorKind::Error1,
+            1 => Err(EnvelopedError::with_description(
+                EnvelopedErrorKind::Error1,
                 format!("example description a: idx={idx}"),
             )
             .with_context(|| format!("additional error context: idx={idx}"))),
-            2 => Err(LocatedError::with_description(
-                LocatedErrorKind::Error2,
+            2 => Err(EnvelopedError::with_description(
+                EnvelopedErrorKind::Error2,
                 format!("example description b: idx={idx}"),
             )
             .with_context(|| format!("additional error context: idx={idx}"))),
-            3 => Err(LocatedError::with_description(
-                LocatedErrorKind::Error3,
+            3 => Err(EnvelopedError::with_description(
+                EnvelopedErrorKind::Error3,
                 format!("example description c: idx={idx}"),
             )
             .with_context(|| format!("additional error context: idx={idx}"))),
@@ -794,19 +822,19 @@ fn with_formatted_error_context() {
         with_macro(1),
         with_macro_extra_args(1),
         without_macro(1),
-        Err(LocatedError::new(LocatedErrorKind::Error1)),
+        Err(EnvelopedError::new(EnvelopedErrorKind::Error1)),
     );
     assert_multi_eq!(
         with_macro(2),
         with_macro_extra_args(2),
         without_macro(2),
-        Err(LocatedError::new(LocatedErrorKind::Error2)),
+        Err(EnvelopedError::new(EnvelopedErrorKind::Error2)),
     );
     assert_multi_eq!(
         with_macro(3),
         with_macro_extra_args(3),
         without_macro(3),
-        Err(LocatedError::new(LocatedErrorKind::Error3)),
+        Err(EnvelopedError::new(EnvelopedErrorKind::Error3)),
     );
 
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -816,7 +844,7 @@ fn with_formatted_error_context() {
     assert_alt_err!(
         with_macro(1),
         concat!(
-            "error1\n",
+            "error: error1\n",
             "  at {file}:{line}:18",
         ),
         file = file!(),
@@ -826,7 +854,7 @@ fn with_formatted_error_context() {
     assert_alt_err!(
         with_macro(2),
         concat!(
-            "error2\n",
+            "error: error2\n",
             "  at {file}:{line}:18",
         ),
         file = file!(),
@@ -836,7 +864,7 @@ fn with_formatted_error_context() {
     assert_alt_err!(
         with_macro(3),
         concat!(
-            "error3\n",
+            "error: error3\n",
             "  at {file}:{line}:18",
         ),
         file = file!(),
@@ -850,7 +878,7 @@ fn with_formatted_error_context() {
     assert_alt_err!(
         with_macro_extra_args(1),
         concat!(
-            "error1\n",
+            "error: error1\n",
             "  at {file}:{line}:18",
         ),
         file = file!(),
@@ -860,7 +888,7 @@ fn with_formatted_error_context() {
     assert_alt_err!(
         with_macro_extra_args(2),
         concat!(
-            "error2\n",
+            "error: error2\n",
             "  at {file}:{line}:18",
         ),
         file = file!(),
@@ -870,7 +898,7 @@ fn with_formatted_error_context() {
     assert_alt_err!(
         with_macro_extra_args(3),
         concat!(
-            "error3\n",
+            "error: error3\n",
             "  at {file}:{line}:18",
         ),
         file = file!(),
@@ -884,7 +912,7 @@ fn with_formatted_error_context() {
     assert_alt_err!(
         without_macro(1),
         concat!(
-            "error1\n",
+            "error: error1\n",
             "  at {file}:{line}:22",
         ),
         file = file!(),
@@ -894,7 +922,7 @@ fn with_formatted_error_context() {
     assert_alt_err!(
         without_macro(2),
         concat!(
-            "error2\n",
+            "error: error2\n",
             "  at {file}:{line}:22",
         ),
         file = file!(),
@@ -904,7 +932,7 @@ fn with_formatted_error_context() {
     assert_alt_err!(
         without_macro(3),
         concat!(
-            "error3\n",
+            "error: error3\n",
             "  at {file}:{line}:22",
         ),
         file = file!(),

@@ -20,12 +20,12 @@ This is one of the benefits of using a macro here. You can litter around details
 The idea being that a library will only incur the cost if:
 
 - It's possible to allocate (feature = "alloc")
-- Your error collects the description (see [`envelopes`])
+- Your error collects the description (see [`envelope`])
 
 [`ErrorKind`]: crate::ErrorKind
 [`Error`]: crate::Error
 [`TrivialError`]: crate::TrivialError
-[`envelopes`]: crate::envelopes
+[`envelope`]: crate::envelope
 
 ## Examples
 

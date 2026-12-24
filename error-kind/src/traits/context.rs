@@ -3,6 +3,7 @@
 // =============================================================================
 
 // -----------------------------------------------------------------------------
+use core::any::Any;
 use core::fmt::{Debug, Display};
 
 // =============================================================================
@@ -14,11 +15,11 @@ use core::fmt::{Debug, Display};
 /// These types are supposed to be passed into the [`ErrorContext`] functions.
 ///
 /// [`ErrorContext`]: crate::ErrorContext
-pub trait Context: Debug + Display + Send + Sync + 'static {}
+pub trait Context: Any + Debug + Display + Send + Sync + 'static {}
 
 // =============================================================================
 // TRAIT IMPLS
 // =============================================================================
 
 // -----------------------------------------------------------------------------
-impl<T: Debug + Display + Send + Sync + 'static> Context for T {}
+impl<T: Any + Debug + Display + Send + Sync + 'static> Context for T {}

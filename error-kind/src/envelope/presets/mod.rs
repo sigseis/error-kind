@@ -1,19 +1,23 @@
 // =============================================================================
-// USES
+// MODULES
 // =============================================================================
 
 // -----------------------------------------------------------------------------
-use crate::Context;
-use core::panic::Location;
-use std_alloc::sync::Arc;
+mod described;
+#[cfg(feature = "alloc")]
+mod detailed;
+#[cfg(feature = "alloc")]
+mod diagnostic;
+mod enveloped;
 
 // =============================================================================
-// TYPES
+// RE-EXPORTS
 // =============================================================================
 
 // -----------------------------------------------------------------------------
-#[derive(Clone, Debug)]
-pub(crate) struct ContextEntry {
-    pub data: Arc<dyn Context>,
-    pub location: &'static Location<'static>,
-}
+pub use described::Described;
+#[cfg(feature = "alloc")]
+pub use detailed::Detailed;
+#[cfg(feature = "alloc")]
+pub use diagnostic::Diagnostic;
+pub use enveloped::Enveloped;

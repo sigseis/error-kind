@@ -23,10 +23,10 @@ pub trait ErrorContext {
     /// Provide human-readable context about why an error occurred.
     ///
     /// Context is collected if the error supports it with the proper
-    /// [`envelopes`]. If collected, it will be printed in stack order (first
+    /// [`envelope`]. If collected, it will be printed in stack order (first
     /// piece of context added prints first, followed by the next, etc).
     ///
-    /// [`envelopes`]: crate::envelopes
+    /// [`envelope`]: crate::envelope
     fn with_context<C, F>(self, context: F) -> Self
     where
         C: Context,

@@ -29,7 +29,7 @@ extern crate self as error_kind;
 
 // -----------------------------------------------------------------------------
 pub mod details;
-pub mod envelopes;
+pub mod envelope;
 mod macros;
 mod traits;
 

@@ -164,7 +164,7 @@ pub fn get_target_generics(input: &DeriveInput, error_kind_field: &Field) -> Gen
     }
 
     // Then, in order to implement our `Error` and `Display`, we need to ensure
-    // that the error_kind_field implements the `ErrorEnvelope` trait.
+    // that the error_kind_field implements the `Envelope` trait.
     let crate_path = crate_path();
     let error_kind_type = &error_kind_field.ty;
     let where_clause = generics.where_clause.get_or_insert_with(|| WhereClause {
@@ -172,7 +172,7 @@ pub fn get_target_generics(input: &DeriveInput, error_kind_field: &Field) -> Gen
         predicates: Default::default(),
     });
     where_clause.predicates.push(parse_quote!(
-        #error_kind_type: #crate_path::envelopes::ErrorEnvelope
+        #error_kind_type: #crate_path::envelope::Envelope
     ));
 
     generics

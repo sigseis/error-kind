@@ -29,7 +29,7 @@ fn expand_from_impls(
         let field_name = &field.ident;
         if field.ident == error_field.ident {
             quote! {
-                #field_name: #crate_path::envelopes::ErrorEnvelope::convert(value.#field_name)
+                #field_name: #crate_path::envelope::Envelope::convert(value.#field_name)
             }
         } else {
             quote! {
@@ -65,7 +65,7 @@ fn expand_trivial_error_impl(
             #[inline]
             fn new(error_kind: Self::Kind) -> Self {
                 Self {
-                    #field_name: #crate_path::envelopes::ErrorEnvelope::new(
+                    #field_name: #crate_path::envelope::Envelope::new(
                         error_kind,
                     ),
                 }
@@ -78,7 +78,7 @@ fn expand_trivial_error_impl(
                 D: #crate_path::details::Description,
             {
                 Self {
-                    #field_name: #crate_path::envelopes::ErrorEnvelope::with_description(
+                    #field_name: #crate_path::envelope::Envelope::with_description(
                         error_kind,
                         description,
                     ),

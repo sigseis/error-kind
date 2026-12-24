@@ -36,10 +36,10 @@ use crate::{ErrorContext, ErrorKind};
 /// struct MyError<K: ErrorKind>(K);
 /// ```
 ///
-/// Your error kind can also be wrapped in [`envelopes`] to collect additional
+/// Your error kind can also be wrapped in [`envelope`] to collect additional
 /// error information.
 ///
-/// [`envelopes`]: crate::envelopes
+/// [`envelope`]: crate::envelope
 ///
 /// # Traits Implemented
 ///

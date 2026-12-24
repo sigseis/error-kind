@@ -4,7 +4,7 @@
 
 // -----------------------------------------------------------------------------
 use crate::details::Description;
-use crate::envelopes::ErrorEnvelope;
+use crate::envelope::Envelope;
 use crate::{Context, ErrorContext};
 use core::fmt::{Debug, Display};
 
@@ -176,7 +176,7 @@ pub trait ErrorKind: Clone + Copy + Debug + Display {}
 // =============================================================================
 
 // -----------------------------------------------------------------------------
-impl<K: ErrorKind> ErrorEnvelope for K {
+impl<K: ErrorKind> Envelope for K {
     type Kind = Self;
     type Envelope<T: ErrorKind> = T;
 
