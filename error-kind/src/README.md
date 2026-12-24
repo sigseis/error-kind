@@ -13,7 +13,7 @@
 The most basic usage of `error-kind` is with a simple error/kind combo.
 
 ```rust
-use error_kind::{WithContext, ResultExt, TrivialError};
+use error_kind::{ResultExt, TrivialError, WithContext};
 
 #[derive(Copy, Clone, Debug, error_kind::ErrorKind, Eq, PartialEq)]
 pub enum ErrorKind {
@@ -34,7 +34,7 @@ fn parse_u64(data: &str) -> Result<u64, Error> {
     }
 
     u64::from_str_radix(data, 10)
-        .map_err_kind(ErrorKind::InvalidData)
+        .map_err_kind(|_| ErrorKind::InvalidData)
         .with_context(|| format!("failed to parse: '{data}'"))
 }
 
@@ -108,7 +108,7 @@ You can expose the underlying error kind for your users to inspect.
 #         return Err(Error::new(ErrorKind::EmptyData));
 #     }
 #     u64::from_str_radix(data, 10)
-#         .map_err_kind(ErrorKind::InvalidData)
+#         .map_err_kind(|_| ErrorKind::InvalidData)
 #         .with_context(|| format!("failed to parse: '{data}'"))
 # }
 // - - - - - - - - - - - - - - - - snip - - - - - - - - - - - - - - - -
@@ -223,7 +223,7 @@ pub struct Error<K: ErrorKind = ErrorDomain> {
 // Specific functions can still explicitly limit their error kind:
 fn parse_u64(data: &str) -> Result<u64, Error<ParseErrorKind>> {
     u64::from_str_radix(data, 10)
-        .map_err(|_| Error::new(ParseErrorKind::InvalidData))
+        .map_err_kind(|_| ParseErrorKind::InvalidData)
         .with_context(|| format!(r#"failed to parse: "{data}""#))
 }
 fn read_file(file: &Path) -> Result<String, Error<ReadErrorKind>> {
@@ -270,6 +270,60 @@ assert_eq!(
 You can create multiple domains, and they can automatically compose into other superset domains.
 
 See the [`ErrorDomain`] documentation for more information.
+</details>
+
+<details>
+<summary><strong>Alternate display formats show file & line numbers.</strong></summary>
+
+Normal formatting doesn't print file and line numbers, because that may confuse end-users. However, it can still be printed by using the alternate formatting (`{error:#}`).
+
+*This depends on using envelopes that can capture this information.*
+
+```rust
+use error_kind::{ResultExt, TrivialError, WithContext};
+
+#[derive(Copy, Clone, Debug, error_kind::ErrorKind, Eq, PartialEq)]
+pub enum ErrorKind {
+    EmptyData,
+    InvalidData,
+    // ...
+}
+
+#[derive(Clone, Debug, error_kind::Error)]
+pub struct Error {
+    // Use an envelope that can capture file/line.
+    envelope: error_kind::envelope::Diagnostic<ErrorKind>,
+}
+
+// Example function using our error type:
+fn parse_u64(data: &str) -> Result<u64, Error> {
+    if data.is_empty() {
+        return Err(Error::new(ErrorKind::EmptyData));
+    }
+
+    u64::from_str_radix(data, 10)
+        .map_err_kind(|_| ErrorKind::InvalidData)
+        .with_context(|| format!("failed to parse: '{data}'"))
+}
+
+// An example without additional context:
+println!("{:#}", parse_u64("").unwrap_err());
+//
+// Prints:
+// > error: empty data
+// >   at error-kind/src/README.md:23:20
+
+// An example with additional context:
+println!("{:#}", parse_u64("abc").unwrap_err());
+//
+// Prints:
+// > invalid data
+// >   at error-kind/src/README.md:27:22
+// >
+// > with context:
+// > ╰─ failed to parse: 'abc'
+// >    at error-kind/src/README.md:28:10
+```
 </details>
 
 <details>

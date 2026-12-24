@@ -38,7 +38,7 @@ pub trait ResultExt: sealed::Sealed {
     /// The result type associated with this result (`Ok(_)`).
     type Result: Sized;
 
-    /// Convert a result from some foreign error.
+    /// Convert a result from some foreign error by mapping it to an error kind.
     ///
     /// This is equivalent to the following code:
     ///
@@ -49,42 +49,80 @@ pub trait ResultExt: sealed::Sealed {
     /// # #[derive(Clone, Copy, Debug, Error)]
     /// # struct TargetError(MyErrorKind);
     /// # let result = Result::<(), std::io::Error>::Ok(());
-    /// # let error_kind = MyErrorKind::Variant;
+    /// # fn mapper(_: &std::io::Error) -> MyErrorKind { MyErrorKind::Variant };
     /// # let end_result: Result<(), TargetError> =
     /// match result {
     ///     Ok(value) => Ok(value),
-    ///     Err(error) => Err(TargetError::new(error_kind.into())),
+    ///     Err(error) => Err(TargetError::new(mapper(&error))),
     /// }
     /// # ;
     /// ```
-    fn map_err_kind<EK>(self, error_kind: impl Into<EK::Kind>) -> Result<Self::Result, EK>
+    fn map_err_kind<EK>(self, f: impl FnOnce(&Self::Error) -> EK::Kind) -> Result<Self::Result, EK>
     where
         EK: Error + TrivialError;
 
-    /// Convert a result from some foreign error, capturing the error context.
+    /// Convert a result from some foreign error by mapping it to an error kind,
+    /// capturing the error of the original result as plain context.
+    ///
+    /// You usually want to capture the error as a [`SourceError`]. If that's
+    /// the case, use [`map_err_kind_source`] instead.
+    ///
+    /// [`map_err_kind_source`]: Self::map_err_kind_source
     ///
     /// This is equivalent to the following code:
     ///
     /// ```
+    /// # use error_kind::details::SourceError;
     /// # use error_kind::{Error, WithContext, ErrorKind, ResultExt, TrivialError};
     /// # #[derive(Clone, Copy, Debug, ErrorKind)]
     /// # enum MyErrorKind { Variant }
     /// # #[derive(Clone, Copy, Debug, Error)]
     /// # struct TargetError(MyErrorKind);
     /// # let result = Result::<(), std::io::Error>::Ok(());
-    /// # let error_kind = MyErrorKind::Variant;
+    /// # fn mapper(_: &std::io::Error) -> MyErrorKind { MyErrorKind::Variant };
     /// # let end_result: Result<(), TargetError> =
     /// match result {
     ///     Ok(value) => Ok(value),
     ///     Err(error) => Err(
-    ///         TargetError::new(error_kind.into()).with_context(|| error)
+    ///         TargetError::new(mapper(&error)).with_context(|| SourceError(error))
     ///     ),
     /// }
     /// # ;
     /// ```
-    fn map_err_kind_with_context<EK>(
+    fn map_err_kind_context<EK>(
         self,
-        error_kind: impl Into<EK::Kind>,
+        f: impl FnOnce(&Self::Error) -> EK::Kind,
+    ) -> Result<Self::Result, EK>
+    where
+        Self::Error: Context,
+        EK: Error + TrivialError;
+
+    /// Convert a result from some foreign error by mapping it to an error kind,
+    /// capturing the error of the original result as a source error.
+    ///
+    /// This is equivalent to the following code:
+    ///
+    /// ```
+    /// # use error_kind::details::SourceError;
+    /// # use error_kind::{Error, WithContext, ErrorKind, ResultExt, TrivialError};
+    /// # #[derive(Clone, Copy, Debug, ErrorKind)]
+    /// # enum MyErrorKind { Variant }
+    /// # #[derive(Clone, Copy, Debug, Error)]
+    /// # struct TargetError(MyErrorKind);
+    /// # let result = Result::<(), std::io::Error>::Ok(());
+    /// # fn mapper(_: &std::io::Error) -> MyErrorKind { MyErrorKind::Variant };
+    /// # let end_result: Result<(), TargetError> =
+    /// match result {
+    ///     Ok(value) => Ok(value),
+    ///     Err(error) => Err(
+    ///         TargetError::new(mapper(&error)).with_context(|| SourceError(error))
+    ///     ),
+    /// }
+    /// # ;
+    /// ```
+    fn map_err_kind_source<EK>(
+        self,
+        f: impl FnOnce(&Self::Error) -> EK::Kind,
     ) -> Result<Self::Result, EK>
     where
         Self::Error: core::error::Error + Context,
@@ -102,21 +140,37 @@ impl<T, E> ResultExt for Result<T, E> {
 
     #[track_caller]
     #[inline]
-    fn map_err_kind<EK>(self, error_kind: impl Into<EK::Kind>) -> Result<Self::Result, EK>
+    fn map_err_kind<EK>(self, f: impl FnOnce(&Self::Error) -> EK::Kind) -> Result<Self::Result, EK>
     where
         EK: Error + TrivialError,
     {
         match self {
             Ok(value) => Ok(value),
-            Err(_err) => Err(EK::new(error_kind.into())),
+            Err(err) => Err(EK::new(f(&err))),
         }
     }
 
     #[track_caller]
     #[inline]
-    fn map_err_kind_with_context<EK>(
+    fn map_err_kind_context<EK>(
         self,
-        error_kind: impl Into<EK::Kind>,
+        f: impl FnOnce(&Self::Error) -> EK::Kind,
+    ) -> Result<Self::Result, EK>
+    where
+        Self::Error: Context,
+        EK: Error + TrivialError,
+    {
+        match self {
+            Ok(value) => Ok(value),
+            Err(err) => Err(EK::new(f(&err)).with_context(|| err)),
+        }
+    }
+
+    #[track_caller]
+    #[inline]
+    fn map_err_kind_source<EK>(
+        self,
+        f: impl FnOnce(&Self::Error) -> EK::Kind,
     ) -> Result<Self::Result, EK>
     where
         Self::Error: core::error::Error + Context,
@@ -124,7 +178,7 @@ impl<T, E> ResultExt for Result<T, E> {
     {
         match self {
             Ok(value) => Ok(value),
-            Err(err) => Err(EK::new(error_kind.into()).with_context(|| SourceError(err))),
+            Err(err) => Err(EK::new(f(&err)).with_context(|| SourceError(err))),
         }
     }
 }

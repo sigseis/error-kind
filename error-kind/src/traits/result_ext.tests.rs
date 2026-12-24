@@ -45,9 +45,9 @@ macro_rules! test_extension_captured {
             fn map_err_kind() {
                 fn some_function(file: &str) -> Result<u64, Error> {
                     read_file(file)
-                        .map_err_kind(ErrorKind::FileNotFound)?
+                        .map_err_kind(|_| ErrorKind::FileNotFound)?
                         .parse()
-                        .map_err_kind(ErrorKind::FailedToConvert)
+                        .map_err_kind(|_| ErrorKind::FailedToConvert)
                 }
                 let error = some_function("missing-file.txt").unwrap_err();
                 assert_eq!(error.0.error_kind(), ErrorKind::FileNotFound);
@@ -61,12 +61,33 @@ macro_rules! test_extension_captured {
 
             // -----------------------------------------------------------------
             #[test]
-            fn map_err_kind_with_context() {
+            fn map_err_kind_context() {
                 fn some_function(file: &str) -> Result<u64, Error> {
                     read_file(file)
-                        .map_err_kind_with_context(ErrorKind::FileNotFound)?
+                        .map_err_kind_context(|_| ErrorKind::FileNotFound)?
                         .parse()
-                        .map_err_kind_with_context(ErrorKind::FailedToConvert)
+                        .map_err_kind_context(|_| ErrorKind::FailedToConvert)
+                }
+                let error = some_function("missing-file.txt").unwrap_err();
+                assert_eq!(error.0.error_kind(), ErrorKind::FileNotFound);
+                assert!(error.0.context()[0].downcast::<std::io::Error>().is_some());
+                assert!(error.0.context()[0].downcast::<ParseIntError>().is_none());
+                assert!(error.0.source().is_none()); // Not captured as source error.
+                let error = some_function("invalid-file.txt").unwrap_err();
+                assert_eq!(error.0.error_kind(), ErrorKind::FailedToConvert);
+                assert!(error.0.context()[0].downcast::<std::io::Error>().is_none());
+                assert!(error.0.context()[0].downcast::<ParseIntError>().is_some());
+                assert!(error.0.source().is_none()); // Not captured as source error.
+            }
+
+            // -----------------------------------------------------------------
+            #[test]
+            fn map_err_kind_source() {
+                fn some_function(file: &str) -> Result<u64, Error> {
+                    read_file(file)
+                        .map_err_kind_source(|_| ErrorKind::FileNotFound)?
+                        .parse()
+                        .map_err_kind_source(|_| ErrorKind::FailedToConvert)
                 }
                 let error = some_function("missing-file.txt").unwrap_err();
                 assert_eq!(error.0.error_kind(), ErrorKind::FileNotFound);
@@ -113,9 +134,9 @@ macro_rules! test_extension_non_captured {
             fn map_err_kind() {
                 fn some_function(file: &str) -> Result<u64, Error> {
                     read_file(file)
-                        .map_err_kind(ErrorKind::FileNotFound)?
+                        .map_err_kind(|_| ErrorKind::FileNotFound)?
                         .parse()
-                        .map_err_kind(ErrorKind::FailedToConvert)
+                        .map_err_kind(|_| ErrorKind::FailedToConvert)
                 }
                 let error = some_function("missing-file.txt").unwrap_err();
                 assert_eq!(error.0.error_kind(), ErrorKind::FileNotFound);
@@ -127,12 +148,29 @@ macro_rules! test_extension_non_captured {
 
             // -----------------------------------------------------------------
             #[test]
-            fn map_err_kind_with_context() {
+            fn map_err_kind_context() {
                 fn some_function(file: &str) -> Result<u64, Error> {
                     read_file(file)
-                        .map_err_kind_with_context(ErrorKind::FileNotFound)?
+                        .map_err_kind_context(|_| ErrorKind::FileNotFound)?
                         .parse()
-                        .map_err_kind_with_context(ErrorKind::FailedToConvert)
+                        .map_err_kind_context(|_| ErrorKind::FailedToConvert)
+                }
+                let error = some_function("missing-file.txt").unwrap_err();
+                assert_eq!(error.0.error_kind(), ErrorKind::FileNotFound);
+                assert!(error.0.source().is_none());
+                let error = some_function("invalid-file.txt").unwrap_err();
+                assert_eq!(error.0.error_kind(), ErrorKind::FailedToConvert);
+                assert!(error.0.source().is_none());
+            }
+
+            // -----------------------------------------------------------------
+            #[test]
+            fn map_err_kind_source() {
+                fn some_function(file: &str) -> Result<u64, Error> {
+                    read_file(file)
+                        .map_err_kind_source(|_| ErrorKind::FileNotFound)?
+                        .parse()
+                        .map_err_kind_source(|_| ErrorKind::FailedToConvert)
                 }
                 let error = some_function("missing-file.txt").unwrap_err();
                 assert_eq!(error.0.error_kind(), ErrorKind::FileNotFound);

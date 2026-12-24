@@ -48,7 +48,7 @@ macro_rules! test_extension_captured {
                     read_file(file)
                         .ok_or_err_kind(ErrorKind::FileNotFound)?
                         .parse()
-                        .map_err_kind_with_context(ErrorKind::FailedToConvert)
+                        .map_err_kind_source(|_| ErrorKind::FailedToConvert)
                 }
                 let error = some_function("missing-file.txt").unwrap_err();
                 assert_eq!(error.0.error_kind(), ErrorKind::FileNotFound);
@@ -90,7 +90,7 @@ macro_rules! test_extension_non_captured {
                     read_file(file)
                         .ok_or_err_kind(ErrorKind::FileNotFound)?
                         .parse()
-                        .map_err_kind_with_context(ErrorKind::FailedToConvert)
+                        .map_err_kind_source(|_| ErrorKind::FailedToConvert)
                 }
                 let error = some_function("missing-file.txt").unwrap_err();
                 assert_eq!(error.0.error_kind(), ErrorKind::FileNotFound);

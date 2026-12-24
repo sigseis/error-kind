@@ -17,7 +17,7 @@ use error_kind::{error, ResultExt};
 #[error("while attempting to read '{file:?}'")]
 fn read_file(file: &Path) -> Result<String, MyError> {
     // Capture the filesystem error and convert to `MyError`.
-    std::fs::read_to_string(file).map_err_kind(MyErrorKind::Variant)
+    std::fs::read_to_string(file).map_err_kind(|_| MyErrorKind::Variant)
 }
 ```
 
@@ -34,7 +34,7 @@ use error_kind::{error, ResultExt};
 fn read_file(file: &Path) -> Result<String, MyError> {
     use error_kind::WithContext;
     let body = || {
-        std::fs::read_to_string(file).map_err_kind(MyErrorKind::Variant)
+        std::fs::read_to_string(file).map_err_kind(|_| MyErrorKind::Variant)
     };
     let result: Result<String, MyError> = body();
     result.with_context(|| format!("while attempting to read '{file:?}'"))
