@@ -220,7 +220,7 @@ fn display_with_description() {
 // -----------------------------------------------------------------------------
 #[test]
 fn display_with_context() {
-    use error_kind::{ErrorContext, error};
+    use error_kind::{WithContext, error};
     #[error("additional error context")]
     fn with_macro(idx: u32) -> Result<(), BareError> {
         match idx {
@@ -327,7 +327,7 @@ fn display_with_context() {
 // -----------------------------------------------------------------------------
 #[test]
 fn display_with_context_multi() {
-    use error_kind::{ErrorContext, error};
+    use error_kind::{WithContext, error};
     #[error("with_macro failed")]
     fn with_macro(idx: u32) -> Result<(), BareError> {
         match idx {

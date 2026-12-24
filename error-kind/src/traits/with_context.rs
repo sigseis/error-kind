@@ -11,7 +11,7 @@ use crate::Context;
 
 /// Propose additional error context for the error to consider collecting.
 ///
-/// The information provided to `ErrorContext` should be thought of as debugging
+/// The information provided to `WithContext` should be thought of as debugging
 /// information *only*. You should never depend on any of this information
 /// logically.
 ///
@@ -19,7 +19,7 @@ use crate::Context;
 /// define your [`Error`] type.
 ///
 /// [`Error`]: crate::Error
-pub trait ErrorContext {
+pub trait WithContext {
     /// Provide human-readable context about why an error occurred.
     ///
     /// Context is collected if the error supports it with the proper
@@ -38,7 +38,7 @@ pub trait ErrorContext {
 // =============================================================================
 
 // -----------------------------------------------------------------------------
-impl<T: ErrorContext> ErrorContext for Option<T> {
+impl<T: WithContext> WithContext for Option<T> {
     #[allow(clippy::manual_map)] // Messes with #[track_caller]
     #[track_caller]
     #[inline]
@@ -55,7 +55,7 @@ impl<T: ErrorContext> ErrorContext for Option<T> {
 }
 
 // -----------------------------------------------------------------------------
-impl<T, E: ErrorContext> ErrorContext for Result<T, E> {
+impl<T, E: WithContext> WithContext for Result<T, E> {
     #[allow(clippy::manual_map)] // Messes with #[track_caller]
     #[track_caller]
     #[inline]

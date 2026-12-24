@@ -12,9 +12,9 @@ use core::fmt::{Debug, Display};
 
 /// A marker trait denoting a piece of context information.
 ///
-/// These types are supposed to be passed into the [`ErrorContext`] functions.
+/// These types are supposed to be passed into the [`WithContext`] functions.
 ///
-/// [`ErrorContext`]: crate::ErrorContext
+/// [`WithContext`]: crate::WithContext
 pub trait Context: Any + Debug + Display + Send + Sync + 'static {}
 
 // =============================================================================

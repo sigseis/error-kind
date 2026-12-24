@@ -46,7 +46,7 @@ pub fn expand_attribute_macro(args: ErrorFmt, item: TokenStream) -> Result<Token
     *item.block = parse_quote!({
         let body = || #original_body;
         let result: #original_type = body();
-        #crate_path::ErrorContext::with_context(
+        #crate_path::WithContext::with_context(
             result,
             || #crate_path::__private::format!(#format, #values),
         )

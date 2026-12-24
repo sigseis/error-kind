@@ -32,7 +32,7 @@ The above is equivalent to this:
 use error_kind::{error, ResultExt};
 
 fn read_file(file: &Path) -> Result<String, MyError> {
-    use error_kind::ErrorContext;
+    use error_kind::WithContext;
     let body = || {
         std::fs::read_to_string(file).map_err_kind(MyErrorKind::Variant)
     };
