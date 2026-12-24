@@ -3,7 +3,7 @@
 // =============================================================================
 
 // -----------------------------------------------------------------------------
-use crate::details::Description;
+use crate::details::{ContextBinding, Description};
 #[cfg(feature = "alloc")]
 use crate::envelope::ContextEntry;
 use crate::envelope::Enabled;
@@ -14,7 +14,7 @@ use crate::envelope::data::ContextData;
 use crate::envelope::data::{DescriptionData, LocationData};
 use crate::envelope::setting::Setting;
 use crate::envelope::{Envelope, Maybe, Options};
-use crate::{Context, ErrorKind, WithContext};
+use crate::{ErrorKind, WithContext};
 use core::fmt::{Debug, Display, Formatter};
 use core::panic::Location;
 #[cfg(feature = "alloc")]
@@ -148,7 +148,7 @@ impl<K: ErrorKind, O: Options> ConfigurableEnvelope<K, O> {
     #[inline]
     fn push_context<C, F>(&mut self, context: F)
     where
-        C: Context,
+        C: ContextBinding,
         F: FnOnce() -> C,
     {
         if let Some(data) = self.context.as_mut_opt() {
@@ -157,14 +157,14 @@ impl<K: ErrorKind, O: Options> ConfigurableEnvelope<K, O> {
     }
     fn push_context_arc<C, F>(self: &mut Arc<ConfigurableEnvelope<K, O>>, context: F)
     where
-        C: Context,
+        C: ContextBinding,
         F: FnOnce() -> C,
     {
         Arc::make_mut(self).push_context(context);
     }
     fn push_context_rc<C, F>(self: &mut Rc<ConfigurableEnvelope<K, O>>, context: F)
     where
-        C: Context,
+        C: ContextBinding,
         F: FnOnce() -> C,
     {
         Rc::make_mut(self).push_context(context);
@@ -307,7 +307,7 @@ impl<K: ErrorKind, O: Options> WithContext for ConfigurableEnvelope<K, O> {
     #[allow(unused_variables)]
     fn with_context<C, F>(mut self, context: F) -> Self
     where
-        C: Context,
+        C: ContextBinding,
         F: FnOnce() -> C,
     {
         #[cfg(feature = "alloc")]
@@ -325,7 +325,7 @@ impl<K: ErrorKind, O: Options> WithContext for Arc<ConfigurableEnvelope<K, O>> {
     #[inline(always)]
     fn with_context<C, F>(mut self, context: F) -> Self
     where
-        C: Context,
+        C: ContextBinding,
         F: FnOnce() -> C,
     {
         #[cfg(feature = "alloc")]
@@ -343,7 +343,7 @@ impl<K: ErrorKind, O: Options> WithContext for Box<ConfigurableEnvelope<K, O>> {
     #[inline(always)]
     fn with_context<C, F>(mut self, context: F) -> Self
     where
-        C: Context,
+        C: ContextBinding,
         F: FnOnce() -> C,
     {
         #[cfg(feature = "alloc")]
@@ -361,7 +361,7 @@ impl<K: ErrorKind, O: Options> WithContext for Rc<ConfigurableEnvelope<K, O>> {
     #[inline(always)]
     fn with_context<C, F>(mut self, context: F) -> Self
     where
-        C: Context,
+        C: ContextBinding,
         F: FnOnce() -> C,
     {
         #[cfg(feature = "alloc")]

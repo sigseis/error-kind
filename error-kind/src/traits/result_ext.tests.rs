@@ -52,9 +52,11 @@ macro_rules! test_extension_captured {
                 let error = some_function("missing-file.txt").unwrap_err();
                 assert_eq!(error.0.error_kind(), ErrorKind::FileNotFound);
                 assert!(error.0.context().is_empty());
+                assert!(error.0.source().is_none()); // Not captured.
                 let error = some_function("invalid-file.txt").unwrap_err();
                 assert_eq!(error.0.error_kind(), ErrorKind::FailedToConvert);
                 assert!(error.0.context().is_empty());
+                assert!(error.0.source().is_none()); // Not captured.
             }
 
             // -----------------------------------------------------------------
@@ -70,10 +72,24 @@ macro_rules! test_extension_captured {
                 assert_eq!(error.0.error_kind(), ErrorKind::FileNotFound);
                 assert!(error.0.context()[0].downcast::<std::io::Error>().is_some());
                 assert!(error.0.context()[0].downcast::<ParseIntError>().is_none());
+                assert!(
+                    error
+                        .0
+                        .source()
+                        .and_then(|s| s.downcast_ref::<std::io::Error>())
+                        .is_some()
+                );
                 let error = some_function("invalid-file.txt").unwrap_err();
                 assert_eq!(error.0.error_kind(), ErrorKind::FailedToConvert);
                 assert!(error.0.context()[0].downcast::<std::io::Error>().is_none());
                 assert!(error.0.context()[0].downcast::<ParseIntError>().is_some());
+                assert!(
+                    error
+                        .0
+                        .source()
+                        .and_then(|s| s.downcast_ref::<ParseIntError>())
+                        .is_some()
+                );
             }
         }
     };
@@ -103,8 +119,10 @@ macro_rules! test_extension_non_captured {
                 }
                 let error = some_function("missing-file.txt").unwrap_err();
                 assert_eq!(error.0.error_kind(), ErrorKind::FileNotFound);
+                assert!(error.0.source().is_none());
                 let error = some_function("invalid-file.txt").unwrap_err();
                 assert_eq!(error.0.error_kind(), ErrorKind::FailedToConvert);
+                assert!(error.0.source().is_none());
             }
 
             // -----------------------------------------------------------------
@@ -118,8 +136,10 @@ macro_rules! test_extension_non_captured {
                 }
                 let error = some_function("missing-file.txt").unwrap_err();
                 assert_eq!(error.0.error_kind(), ErrorKind::FileNotFound);
+                assert!(error.0.source().is_none());
                 let error = some_function("invalid-file.txt").unwrap_err();
                 assert_eq!(error.0.error_kind(), ErrorKind::FailedToConvert);
+                assert!(error.0.source().is_none());
             }
         }
     };

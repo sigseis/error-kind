@@ -118,7 +118,7 @@ pub(super) fn expand_derive_macro(input: &DeriveInput) -> Result<TokenStream> {
                 #[inline]
                 fn with_context<C, F>(mut self, context: F) -> Self
                 where
-                    C: #crate_path::Context,
+                    C: #crate_path::details::ContextBinding,
                     F: FnOnce() -> C,
                 {
                     self.#error_kind_member = #crate_path::WithContext::with_context(

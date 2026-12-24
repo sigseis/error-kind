@@ -3,9 +3,9 @@
 // =============================================================================
 
 // -----------------------------------------------------------------------------
-use crate::details::Description;
+use crate::WithContext;
+use crate::details::{ContextBinding, Description};
 use crate::envelope::Envelope;
-use crate::{Context, WithContext};
 use core::fmt::{Debug, Display};
 
 // =============================================================================
@@ -214,7 +214,7 @@ impl<K: ErrorKind> WithContext for K {
     #[inline(always)]
     fn with_context<C, F>(self, _context: F) -> Self
     where
-        C: Context,
+        C: ContextBinding,
         F: FnOnce() -> C,
     {
         self

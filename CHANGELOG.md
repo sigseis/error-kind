@@ -19,7 +19,7 @@ release during this time, including patch releases.
   capture location information now.
 - Description data is now able to capture static strings if not configured to
   have the alloc feature.
-- Errors now return error sources by looking through the context information.
+- Errors now return error source by looking through the context information.
 - Added `ContextEntry` type to grant access to context information.
 - Context information can be asked to attempt to downcast to the underlying
   type (fallibly).
@@ -29,6 +29,8 @@ release during this time, including patch releases.
   pre-existing envelopes are now type aliases to this one envelope.
 - Added new `Options`, `Enabled`, and `Disabled` types for configuring the
   configurable envelope.
+- Added `SourceError` context binding to suggest a piece of context should be
+  considered a source error.
 
 ### Breaking Change
 

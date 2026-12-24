@@ -3,7 +3,7 @@
 // =============================================================================
 
 // -----------------------------------------------------------------------------
-use crate::Context;
+use crate::details::ContextBinding;
 
 // =============================================================================
 // TYPES
@@ -29,7 +29,7 @@ pub trait WithContext {
     /// [`envelope`]: crate::envelope
     fn with_context<C, F>(self, context: F) -> Self
     where
-        C: Context,
+        C: ContextBinding,
         F: FnOnce() -> C;
 }
 
@@ -44,7 +44,7 @@ impl<T: WithContext> WithContext for Option<T> {
     #[inline]
     fn with_context<C, F>(self, context: F) -> Self
     where
-        C: Context,
+        C: ContextBinding,
         F: FnOnce() -> C,
     {
         match self {
@@ -61,7 +61,7 @@ impl<T, E: WithContext> WithContext for Result<T, E> {
     #[inline]
     fn with_context<C, F>(self, context: F) -> Self
     where
-        C: Context,
+        C: ContextBinding,
         F: FnOnce() -> C,
     {
         match self {

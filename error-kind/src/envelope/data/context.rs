@@ -3,7 +3,7 @@
 // =============================================================================
 
 // -----------------------------------------------------------------------------
-use crate::Context;
+use crate::details::ContextBinding;
 use crate::envelope::ContextEntry;
 use crate::envelope::setting::Setting;
 use core::error::Error;
@@ -33,18 +33,14 @@ impl<L: Setting> ContextData<L> {
     #[inline]
     pub fn push<C, F>(&mut self, context: F)
     where
-        C: Context,
+        C: ContextBinding,
         F: FnOnce() -> C,
     {
         self.inner.push(ContextEntry::new(context()));
     }
     #[inline]
     pub fn source(&self) -> Option<&(dyn Error + 'static)> {
-        self.inner
-            .iter()
-            .filter_map(|c| c.downcast::<&(dyn Error + 'static)>())
-            .next()
-            .copied()
+        self.inner.iter().filter_map(|c| c.as_error()).next()
     }
 }
 

@@ -13,6 +13,7 @@ mod tests;
 // =============================================================================
 
 // -----------------------------------------------------------------------------
+use crate::details::SourceError;
 use crate::{Context, Error, TrivialError};
 
 // =============================================================================
@@ -86,7 +87,7 @@ pub trait ResultExt: sealed::Sealed {
         error_kind: impl Into<EK::Kind>,
     ) -> Result<Self::Result, EK>
     where
-        Self::Error: Context,
+        Self::Error: core::error::Error + Context,
         EK: Error + TrivialError;
 }
 
@@ -118,12 +119,12 @@ impl<T, E> ResultExt for Result<T, E> {
         error_kind: impl Into<EK::Kind>,
     ) -> Result<Self::Result, EK>
     where
-        Self::Error: Context,
+        Self::Error: core::error::Error + Context,
         EK: Error + TrivialError,
     {
         match self {
             Ok(value) => Ok(value),
-            Err(err) => Err(EK::new(error_kind.into()).with_context(|| err)),
+            Err(err) => Err(EK::new(error_kind.into()).with_context(|| SourceError(err))),
         }
     }
 }
