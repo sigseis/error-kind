@@ -3,7 +3,7 @@
 // =============================================================================
 
 // -----------------------------------------------------------------------------
-use crate::Context;
+use crate::details::ContextBinding;
 use crate::envelope::Maybe;
 use crate::envelope::setting::Setting;
 use core::any::Any;
@@ -17,7 +17,7 @@ use std_alloc::sync::Arc;
 
 /// An entry providing context information and an optional location.
 pub struct ContextEntry<L: Setting> {
-    data: Arc<dyn Context>,
+    data: Arc<dyn ContextBinding>,
     location: Maybe<&'static Location<'static>, L>,
 }
 
@@ -29,17 +29,22 @@ pub struct ContextEntry<L: Setting> {
 impl<L: Setting> ContextEntry<L> {
     #[track_caller]
     #[inline]
-    pub(crate) fn new<T: Context>(value: T) -> Self {
+    pub(crate) fn new<T: ContextBinding>(value: T) -> Self {
         Self {
             data: Arc::new(value),
             location: Maybe::new(Location::caller()),
         }
     }
 
+    /// Attempts to cast the context to a dynamic error.
+    pub fn as_error(&self) -> Option<&(dyn core::error::Error + 'static)> {
+        self.data.as_error()
+    }
+
     /// Attempts to cast the context to type `T`, returning `None` on failure.
     #[inline]
     pub fn downcast<T: Any + 'static>(&self) -> Option<&T> {
-        let any: &dyn Any = self.data.as_ref();
+        let any: &dyn Any = self.data.as_context();
         any.downcast_ref()
     }
 
@@ -47,7 +52,7 @@ impl<L: Setting> ContextEntry<L> {
     #[inline]
     #[must_use]
     pub fn is<T: Any + 'static>(&self) -> bool {
-        let any: &dyn Any = self.data.as_ref();
+        let any: &dyn Any = self.data.as_context();
         any.is::<T>()
     }
 
@@ -81,7 +86,7 @@ impl<L: Setting> Debug for ContextEntry<L> {
     #[inline]
     fn fmt(&self, f: &mut Formatter<'_>) -> core::fmt::Result {
         f.debug_struct("ContextEntry")
-            .field("data", &self.data)
+            .field("data", self.data.as_context())
             .field("location", &self.location)
             .finish()
     }
@@ -91,6 +96,6 @@ impl<L: Setting> Debug for ContextEntry<L> {
 impl<L: Setting> Display for ContextEntry<L> {
     #[inline]
     fn fmt(&self, f: &mut Formatter<'_>) -> core::fmt::Result {
-        Display::fmt(&self.data, f)
+        Display::fmt(self.data.as_context(), f)
     }
 }
