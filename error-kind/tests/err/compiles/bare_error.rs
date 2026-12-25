@@ -82,23 +82,23 @@ fn plain() {
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
     // WITH_MACRO
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-    assert_both_err!(with_macro(1), "error1");
-    assert_both_err!(with_macro(2), "error2");
-    assert_both_err!(with_macro(3), "error3");
+    assert_both_err!(with_macro(1), "error: error1");
+    assert_both_err!(with_macro(2), "error: error2");
+    assert_both_err!(with_macro(3), "error: error3");
 
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
     // WITH_MACRO_TRAILING_COMMA
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-    assert_both_err!(with_macro_trailing_comma(1), "error1");
-    assert_both_err!(with_macro_trailing_comma(2), "error2");
-    assert_both_err!(with_macro_trailing_comma(3), "error3");
+    assert_both_err!(with_macro_trailing_comma(1), "error: error1");
+    assert_both_err!(with_macro_trailing_comma(2), "error: error2");
+    assert_both_err!(with_macro_trailing_comma(3), "error: error3");
 
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
     // WITHOUT_MACRO
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-    assert_both_err!(without_macro(1), "error1");
-    assert_both_err!(without_macro(2), "error2");
-    assert_both_err!(without_macro(3), "error3");
+    assert_both_err!(without_macro(1), "error: error1");
+    assert_both_err!(without_macro(2), "error: error2");
+    assert_both_err!(without_macro(3), "error: error3");
 }
 
 // -----------------------------------------------------------------------------
@@ -163,23 +163,23 @@ fn with_description() {
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
     // WITH_MACRO
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-    assert_both_err!(with_macro(1), "error1");
-    assert_both_err!(with_macro(2), "error2");
-    assert_both_err!(with_macro(3), "error3");
+    assert_both_err!(with_macro(1), "error: error1");
+    assert_both_err!(with_macro(2), "error: error2");
+    assert_both_err!(with_macro(3), "error: error3");
 
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
     // WITH_MACRO_TRAILING_COMMA
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-    assert_both_err!(with_macro_trailing_comma(1), "error1");
-    assert_both_err!(with_macro_trailing_comma(2), "error2");
-    assert_both_err!(with_macro_trailing_comma(3), "error3");
+    assert_both_err!(with_macro_trailing_comma(1), "error: error1");
+    assert_both_err!(with_macro_trailing_comma(2), "error: error2");
+    assert_both_err!(with_macro_trailing_comma(3), "error: error3");
 
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
     // WITHOUT_MACRO
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-    assert_both_err!(without_macro(1), "error1");
-    assert_both_err!(without_macro(2), "error2");
-    assert_both_err!(without_macro(3), "error3");
+    assert_both_err!(without_macro(1), "error: error1");
+    assert_both_err!(without_macro(2), "error: error2");
+    assert_both_err!(without_macro(3), "error: error3");
 }
 
 // -----------------------------------------------------------------------------
@@ -244,23 +244,23 @@ fn with_formatted_description() {
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
     // WITH_MACRO
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-    assert_both_err!(with_macro(1), "error1");
-    assert_both_err!(with_macro(2), "error2");
-    assert_both_err!(with_macro(3), "error3");
+    assert_both_err!(with_macro(1), "error: error1");
+    assert_both_err!(with_macro(2), "error: error2");
+    assert_both_err!(with_macro(3), "error: error3");
 
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
     // WITH_MACRO_TRAILING_COMMA
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-    assert_both_err!(with_macro_extra_args(1), "error1");
-    assert_both_err!(with_macro_extra_args(2), "error2");
-    assert_both_err!(with_macro_extra_args(3), "error3");
+    assert_both_err!(with_macro_extra_args(1), "error: error1");
+    assert_both_err!(with_macro_extra_args(2), "error: error2");
+    assert_both_err!(with_macro_extra_args(3), "error: error3");
 
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
     // WITHOUT_MACRO
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-    assert_both_err!(without_macro(1), "error1");
-    assert_both_err!(without_macro(2), "error2");
-    assert_both_err!(without_macro(3), "error3");
+    assert_both_err!(without_macro(1), "error: error1");
+    assert_both_err!(without_macro(2), "error: error2");
+    assert_both_err!(without_macro(3), "error: error3");
 }
 
 // -----------------------------------------------------------------------------
@@ -330,23 +330,23 @@ fn with_error_context() {
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
     // WITH_MACRO
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-    assert_both_err!(with_macro(1), "error1");
-    assert_both_err!(with_macro(2), "error2");
-    assert_both_err!(with_macro(3), "error3");
+    assert_both_err!(with_macro(1), "error: error1");
+    assert_both_err!(with_macro(2), "error: error2");
+    assert_both_err!(with_macro(3), "error: error3");
 
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
     // WITH_MACRO_TRAILING_COMMA
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-    assert_both_err!(with_macro_extra_args(1), "error1");
-    assert_both_err!(with_macro_extra_args(2), "error2");
-    assert_both_err!(with_macro_extra_args(3), "error3");
+    assert_both_err!(with_macro_extra_args(1), "error: error1");
+    assert_both_err!(with_macro_extra_args(2), "error: error2");
+    assert_both_err!(with_macro_extra_args(3), "error: error3");
 
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
     // WITHOUT_MACRO
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-    assert_both_err!(without_macro(1), "error1");
-    assert_both_err!(without_macro(2), "error2");
-    assert_both_err!(without_macro(3), "error3");
+    assert_both_err!(without_macro(1), "error: error1");
+    assert_both_err!(without_macro(2), "error: error2");
+    assert_both_err!(without_macro(3), "error: error3");
 }
 
 // -----------------------------------------------------------------------------
@@ -416,21 +416,21 @@ fn with_formatted_error_context() {
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
     // WITH_MACRO
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-    assert_both_err!(with_macro(1), "error1");
-    assert_both_err!(with_macro(2), "error2");
-    assert_both_err!(with_macro(3), "error3");
+    assert_both_err!(with_macro(1), "error: error1");
+    assert_both_err!(with_macro(2), "error: error2");
+    assert_both_err!(with_macro(3), "error: error3");
 
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
     // WITH_MACRO_TRAILING_COMMA
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-    assert_both_err!(with_macro_extra_args(1), "error1");
-    assert_both_err!(with_macro_extra_args(2), "error2");
-    assert_both_err!(with_macro_extra_args(3), "error3");
+    assert_both_err!(with_macro_extra_args(1), "error: error1");
+    assert_both_err!(with_macro_extra_args(2), "error: error2");
+    assert_both_err!(with_macro_extra_args(3), "error: error3");
 
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
     // WITHOUT_MACRO
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-    assert_both_err!(without_macro(1), "error1");
-    assert_both_err!(without_macro(2), "error2");
-    assert_both_err!(without_macro(3), "error3");
+    assert_both_err!(without_macro(1), "error: error1");
+    assert_both_err!(without_macro(2), "error: error2");
+    assert_both_err!(without_macro(3), "error: error3");
 }

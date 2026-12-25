@@ -82,6 +82,9 @@ impl<L: Setting> crate::envelope::Options for Options<L> {
 /// │  at my-crate/src/main.rs:25:16
 /// ╰─ while working in my_procedure (a: 12, b: 34)
 ///    at my-crate/src/main.rs:22:1
+///
+/// backtrace:
+///    {Backtrace printed here!}
 /// ```
 pub type Diagnostic<K, L = Enabled> = ConfigurableEnvelope<K, Options<L>>;
 

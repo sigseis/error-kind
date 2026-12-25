@@ -1,6 +1,6 @@
 Implementation details that are not usually interacted with.
 
-**These traits are needed to be defined and used by our derive macros.**
+**You don't usually need to understand these types/traits!**
 
 Unless you are implementing something without the assistance of a derive macro, you should not need to name these directly.
 

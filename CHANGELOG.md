@@ -30,6 +30,7 @@ release during this time, including patch releases.
 
 ### Breaking Change
 
+- Changed the `backtrace` feature to be named `std`.
 - Field binding in `#[error(...)]` on variants for `ErrorDomain` has changed.
 - `StaticString` was renamed to `Description`.
 - `Description` no longer requires `Send`, `Sync`, or `'static`.

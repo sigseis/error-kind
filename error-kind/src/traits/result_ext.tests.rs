@@ -210,7 +210,7 @@ test_extension_captured! {
 }
 
 // -----------------------------------------------------------------------------
-#[cfg(feature = "backtrace")]
+#[cfg(feature = "std")]
 test_extension_captured! {
     module = diagnostic,
     envelope = crate::envelope::Diagnostic<ErrorKind>,

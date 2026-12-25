@@ -39,8 +39,8 @@ impl<L: Setting> crate::envelope::Options for Options<L> {
 ///
 /// # When To Use
 ///
-/// When you don't want any other information, but you do want to format it and
-/// treat it very similarly to any other enveloped error.
+/// When you don't want any other information, but you want to treat it very
+/// similarly to any other enveloped error.
 ///
 /// # Example Display
 ///
