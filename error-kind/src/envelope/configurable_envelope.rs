@@ -4,7 +4,7 @@
 
 // -----------------------------------------------------------------------------
 use crate::details::{ContextBinding, Description};
-#[cfg(feature = "backtrace")]
+#[cfg(feature = "std")]
 use crate::envelope::data::BacktraceData;
 #[cfg(feature = "alloc")]
 use crate::envelope::data::ContextData;
@@ -56,7 +56,7 @@ use std_alloc::boxed::Box;
 /// If you don't like the way this error envelope formats, you can create your
 /// own envelope by implementing the [`Envelope`] trait on a separate type.
 pub struct ConfigurableEnvelope<K, O: Options> {
-    #[cfg(feature = "backtrace")]
+    #[cfg(feature = "std")]
     backtrace: Maybe<BacktraceData, O::Backtrace>,
     #[cfg(feature = "alloc")]
     context: Maybe<ContextData<O::Location>, O::Context>,
@@ -119,7 +119,7 @@ impl<K: Clone, O: Options> Clone for ConfigurableEnvelope<K, O> {
     #[inline]
     fn clone(&self) -> Self {
         ConfigurableEnvelope {
-            #[cfg(feature = "backtrace")]
+            #[cfg(feature = "std")]
             backtrace: self.backtrace.clone(),
             #[cfg(feature = "alloc")]
             context: self.context.clone(),
@@ -191,7 +191,7 @@ impl<K: Debug, O: Options> Debug for ConfigurableEnvelope<K, O> {
     #[inline]
     fn fmt(&self, f: &mut Formatter<'_>) -> core::fmt::Result {
         let mut debug = f.debug_struct("Envelope");
-        #[cfg(feature = "backtrace")]
+        #[cfg(feature = "std")]
         if O::Backtrace::ENABLED {
             debug.field("backtrace", &self.backtrace);
         }
@@ -215,7 +215,6 @@ impl<K: Display, O: Options> Display for ConfigurableEnvelope<K, O> {
     #[track_caller]
     #[inline]
     fn fmt(&self, f: &mut Formatter<'_>) -> core::fmt::Result {
-        f.write_str("error: ")?;
         Display::fmt(&self.kind, f)?;
         if O::Location::ENABLED {
             Display::fmt(&self.location, f)?;
@@ -227,7 +226,7 @@ impl<K: Display, O: Options> Display for ConfigurableEnvelope<K, O> {
         if O::Context::ENABLED {
             Display::fmt(&self.context, f)?;
         }
-        #[cfg(feature = "backtrace")]
+        #[cfg(feature = "std")]
         if O::Backtrace::ENABLED {
             Display::fmt(&self.backtrace, f)?;
         }
@@ -280,7 +279,7 @@ impl<K: ErrorKind, O: Options> Envelope for ConfigurableEnvelope<K, O> {
         T: ErrorKind + From<Self::Kind>,
     {
         ConfigurableEnvelope {
-            #[cfg(feature = "backtrace")]
+            #[cfg(feature = "std")]
             backtrace: self.backtrace,
             #[cfg(feature = "alloc")]
             context: self.context,
@@ -300,7 +299,7 @@ impl<K: ErrorKind, O: Options> Envelope for ConfigurableEnvelope<K, O> {
     #[inline]
     fn new(kind: Self::Kind) -> Self {
         ConfigurableEnvelope {
-            #[cfg(feature = "backtrace")]
+            #[cfg(feature = "std")]
             backtrace: match O::Backtrace::ENABLED {
                 true => Maybe::new(BacktraceData::capture()),
                 false => Default::default(),
@@ -332,7 +331,7 @@ impl<K: ErrorKind, O: Options> Envelope for ConfigurableEnvelope<K, O> {
         D: Description,
     {
         ConfigurableEnvelope {
-            #[cfg(feature = "backtrace")]
+            #[cfg(feature = "std")]
             backtrace: match O::Backtrace::ENABLED {
                 true => Maybe::new(BacktraceData::capture()),
                 false => Default::default(),

@@ -75,7 +75,7 @@ The default display format for any envelope provided by this crate work in the f
   - **Will Print:** description, context, and error kind.
   - **Will Omit:** backtraces and source locations.
 - `"{error:#}"` will print all collected information.
-  - **Will Print:** Everything.
+  - **Will Print:** Everything (including source lines and backtrace).
   - **Will Omit:** Nothing.
 
 ```rust

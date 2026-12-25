@@ -6,7 +6,7 @@
 mod described;
 #[cfg(feature = "alloc")]
 mod detailed;
-#[cfg(feature = "backtrace")]
+#[cfg(feature = "std")]
 mod diagnostic;
 mod enveloped;
 
@@ -18,6 +18,6 @@ mod enveloped;
 pub use described::Described;
 #[cfg(feature = "alloc")]
 pub use detailed::Detailed;
-#[cfg(feature = "backtrace")]
+#[cfg(feature = "std")]
 pub use diagnostic::Diagnostic;
 pub use enveloped::Enveloped;

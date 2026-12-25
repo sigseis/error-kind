@@ -6,7 +6,7 @@
 // -----------------------------------------------------------------------------
 #![allow(clippy::module_inception)] // Common pattern for module organization.
 #![cfg_attr(docsrs, feature(doc_cfg))]
-#![cfg_attr(not(feature = "backtrace"), no_std)]
+#![cfg_attr(not(feature = "std"), no_std)]
 #![deny(missing_docs)]
 #![deny(rustdoc::broken_intra_doc_links)]
 #![forbid(unsafe_code)]

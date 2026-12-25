@@ -61,10 +61,10 @@ mod without_location {
     #[test]
     fn display() {
         let envelope: Described = Envelope::new(SampleErrorKind::Variant1);
-        assert_fmt!(envelope, "error: variant1");
+        assert_fmt!(envelope, "variant1");
 
         let envelope: Described = Envelope::with_description(SampleErrorKind::Variant1, " \t \n ");
-        assert_fmt!(envelope, "error: variant1");
+        assert_fmt!(envelope, "variant1");
 
         let envelope: Described =
             Envelope::with_description(SampleErrorKind::Variant1, " example description ");
@@ -72,7 +72,7 @@ mod without_location {
         assert_fmt!(
             envelope,
             concat!(
-                "error: variant1\n",
+                "variant1\n",
                 "\n",
                 "description:\n",
                 "  example description",
@@ -130,12 +130,12 @@ mod with_location {
         {
             const LINE: u32 = line!() + 1;
             let envelope: Described = Envelope::new(SampleErrorKind::Variant1);
-            assert_reg_fmt!(envelope, "error: variant1");
+            assert_reg_fmt!(envelope, "variant1");
             #[rustfmt::skip]
             assert_alt_fmt!(
                 envelope,
                 concat!(
-                    "error: variant1\n",
+                    "variant1\n",
                     "  at {file}:{line}:39",
                 ),
                 file = FILE,
@@ -146,12 +146,12 @@ mod with_location {
             const LINE: u32 = line!() + 2;
             let envelope: Described =
                 Envelope::with_description(SampleErrorKind::Variant1, " \t \n ");
-            assert_reg_fmt!(envelope, "error: variant1");
+            assert_reg_fmt!(envelope, "variant1");
             #[rustfmt::skip]
             assert_alt_fmt!(
                 envelope,
                 concat!(
-                    "error: variant1\n",
+                    "variant1\n",
                     "  at {file}:{line}:17",
                 ),
                 file = FILE,
@@ -166,7 +166,7 @@ mod with_location {
             assert_reg_fmt!(
                 envelope,
                 concat!(
-                    "error: variant1\n",
+                    "variant1\n",
                     "\n",
                     "description:\n",
                     "  example description",
@@ -176,7 +176,7 @@ mod with_location {
             assert_alt_fmt!(
                 envelope,
                 concat!(
-                    "error: variant1\n",
+                    "variant1\n",
                     "  at {file}:{line}:17\n",
                     "\n",
                     "description:\n",

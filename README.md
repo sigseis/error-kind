@@ -48,25 +48,20 @@ fn parse_u64(data: &str) -> Result<u64, Error> {
 // Some example error displays:
 assert_eq!(
     parse_u64("").unwrap_err().to_string(),
-    "empty data",
+    "error: empty data",
 );
 assert_eq!(
     parse_u64("abc").unwrap_err().to_string(),
-    "invalid data",
+    "error: invalid data",
 );
 ```
 
-If an error type doesn't capture provided diagnostics information, **the compiler is free to optimize it away**.
+If an error type doesn't capture provided diagnostics information (like the example above), **the compiler is free to optimize it away**.
 
-Whether a type uses diagnostics information is suggested to the compiler via two avenues:
-
-1. Many functions take closures which the error type simply will not execute.
-2. Trait bodies that do nothing with a closure are marked `#[inline(always)]`.
-
-This pattern allows us to mark-up functions with diagnostic detail, and in release mode have the best chance of the compiler stripping it away (while not sacrificing developer convenience).
+You only need to change the error definition to capture the information.
 
 ```rust
-// - - - - - - - - - - - - - - - - snip - - - - - - - - - - - - - - - -
+// - - - - - snip - - - - - snip - - - - - snip - - - - - snip - - - - -
 
 #[derive(Clone, Debug, error_kind::Error)]
 pub struct Error {
@@ -75,7 +70,7 @@ pub struct Error {
     envelope: Box<error_kind::envelope::Diagnostic<ErrorKind>>,
 }
 
-// - - - - - - - - - - - - - - - - snip - - - - - - - - - - - - - - - -
+// - - - - - snip - - - - - snip - - - - - snip - - - - - snip - - - - -
 
 // Now, the error displays differently (with no other changes!):
 assert_eq!(
@@ -96,12 +91,7 @@ assert_eq!(
 You can expose the underlying error kind for your users to inspect.
 
 ```rust
-// - - - - - - - - - - - - - - - - snip - - - - - - - - - - - - - - - -
-
-#[derive(Clone, Debug, error_kind::Error)]
-pub struct Error {
-    envelope: Box<error_kind::envelope::Diagnostic<ErrorKind>>,
-}
+// - - - - - snip - - - - - snip - - - - - snip - - - - - snip - - - - -
 
 impl Error {
     pub fn error_kind(&self) -> ErrorKind {
@@ -109,7 +99,7 @@ impl Error {
     }
 }
 
-// - - - - - - - - - - - - - - - - snip - - - - - - - - - - - - - - - -
+// - - - - - snip - - - - - snip - - - - - snip - - - - - snip - - - - -
 
 // Users can now access the error kind for inspection:
 assert_eq!(
@@ -122,20 +112,17 @@ assert_eq!(
 );
 ```
 
-This is just basic usage, there are lots of useful patterns provided by this crate.
-
-See the [full documentation](https://docs.rs/error-kind) for more information.
+This is just basic usage, see the [full documentation](https://docs.rs/error-kind) for more details.
 
 ## Examples
 
 Click the following collapsed sections to explore some simple examples.
 
 <details>
-<summary><strong>Use features to enable/disable diagnostics.</strong></summary>
+<summary><strong>Use configurations to enable/disable diagnostics.</strong></summary>
+<hr>
 
-You can conditionally include diagnostics depending on the envelope you use.
-
-Because of this, you can trivially enable/disable diagnostics using features.
+The only thing you need to change to collect diagnostics is a single field type. Because of this, you can trivially enable/disable diagnostics using `#[cfg(...)]`.
 
 ```rust
 use error_kind::{TrivialError};
@@ -149,32 +136,27 @@ pub enum ErrorKind {
 
 #[derive(Clone, Debug, error_kind::Error)]
 pub struct Error {
-    #[cfg(feature = "debug")]
+    #[cfg(debug_assertions)]
     envelope: Box<error_kind::envelope::Diagnostic<ErrorKind>>,
 
-    #[cfg(not(feature = "debug"))]
+    #[cfg(not(debug_assertions))]
     envelope: ErrorKind,
 }
 ```
-
-> **NOTE: You should be really aware of what it means to do this.**
->
-> If you are a common dependency, this could be an issue because anyone setting `debug` could enable diagnostics for *every* usage of your crate.
->
-> This may be desirable, our recommendation for this pattern is for library crates to **never enable `debug`**, and then binary crates get to explicitly enable this.
->
-> A separate option is to only enable this for testing for better error messages on test failures (`#[cfg(test)]`).
+<br />
 </details>
 
 <details>
 <summary><strong>Use <code>ErrorDomain</code>s to compose error kinds.</strong></summary>
+<hr>
 
 Multiple kinds of errors can occur down some code-paths.
 
 You can compose them together by creating an `ErrorDomain`.
 
 ```rust
-use error_kind::{error, ErrorKind, ResultExt, TrivialError};
+# use std::path::Path;
+use error_kind::{error, WithContext, ErrorKind, ResultExt, TrivialError};
 
 #[derive(Copy, Clone, Debug, ErrorKind, Eq, PartialEq)]
 pub enum ParseErrorKind {
@@ -247,11 +229,13 @@ assert_eq!(
 
 You can create multiple domains, and they can automatically compose into other superset domains.
 
-See the [`ErrorDomain`](https://docs.rs/error-kind/latest/error_kind/trait.ErrorDomain.html) documentation for more information.
+See the `ErrorDomain` documentation for more information.
+<br />
 </details>
 
 <details>
 <summary><strong>Alternate display formats show file & line numbers.</strong></summary>
+<hr>
 
 Normal formatting doesn't print file and line numbers, because that may confuse end-users. However, it can still be printed by using the alternate formatting (`{error:#}`).
 
@@ -270,7 +254,7 @@ pub enum ErrorKind {
 #[derive(Clone, Debug, error_kind::Error)]
 pub struct Error {
     // Use an envelope that can capture file/line.
-    envelope: error_kind::envelope::Diagnostic<ErrorKind>,
+    envelope: Box<error_kind::envelope::Diagnostic<ErrorKind>>,
 }
 
 // Example function using our error type:
@@ -289,31 +273,33 @@ println!("{:#}", parse_u64("").unwrap_err());
 //
 // Prints:
 // > error: empty data
-// >   at error-kind/src/README.md:23:20
+// >   at your-crate/src/main.rs:23:20
 
 // An example with additional context:
 println!("{:#}", parse_u64("abc").unwrap_err());
 //
 // Prints:
 // > invalid data
-// >   at error-kind/src/README.md:27:22
+// >   at your-crate/src/main.rs:27:22
 // >
 // > with context:
 // > ╰─ failed to parse: 'abc'
-// >    at error-kind/src/README.md:28:10
+// >    at your-crate/src/main.rs:28:10
 ```
+<br />
 </details>
 
 <details>
 <summary><strong>Use helper macros to reduce boilerplate.</strong></summary>
+<hr>
 
 Aside from the aforementioned derive macros, there are a few other helpful macros.
 
-**[`#[error(...)]`](https://docs.rs/error-kind/latest/error_kind/attr.error.html) allows you to automatically add context on a function.**
+**`#[error(...)]` allows you to automatically add context on a function.**
 
-The context will only be constructed on an error, and it will be attached on *any error*.
+The context will only be constructed on an error, and it will be attached on *any error* (even failed calls returning an error from a try-operator).
 
-Context is a stack, so this pushes some new context onto the stack. And, like usual, this will be optimized-out if the error type doesn't collect it.
+Exactly how (and if) context is collected depends on the envelope.
 
 ```rust
 use error_kind::error;
@@ -322,6 +308,7 @@ use error_kind::error;
 #[error("while attempting to read '{file:?}'")]
 fn process_file(file: &Path) -> Result<String, MyError> {
     let contents = read_file(file)?; // Some other helper function.
+    # todo!("{contents}");
     // ...
 }
 ```
@@ -329,19 +316,18 @@ fn process_file(file: &Path) -> Result<String, MyError> {
 Semantically, this is equivalent to rewriting the function like so:
 
 ```rust
-use error_kind::error;
-
 fn process_file(file: &Path) -> Result<String, MyError> {
-    use error_kind::WithContext;
-    fn __process_file(file: &Path) -> Result<String, MyError> {
-        // ... Original function body here ...
-    };
-    __process_file(file)
-        .with_context(|| format!("while attempting to read '{file:?}'"))
+    ::error_kind::WithContext::with_context(
+        (|| -> Result<String, MyError> {
+            /* Original function body here. */
+            # todo!()
+        })(),
+        || format!("while attempting to read '{file:?}'"),
+    )
 }
 ```
 
-**[`err!(...)`](https://docs.rs/error-kind/latest/error_kind/macro.err.html) can be used to conditionally compile-out `alloc` functionality.**
+**`Err!(...)` can be used to conditionally compile-out `alloc` functionality.**
 
 Aside from context information, errors can have an attached description:
 
@@ -362,12 +348,14 @@ fn process_data(data: &str) -> Result<u64, MyError> {
 }
 ```
 
-There are two issues here:
+The purpose of a description is to explain the error in greater detail, and give suggestions for how to fix it (if known).
+
+However, there are two issues here:
 
 1. There's a lot of boilerplate here (`MyError`, `format!`, etc).
 2. If your crate supports no-alloc, you now have a `format!` call you have to somehow remove.
 
-Both of these issues can be solved with `Err!(...)` (~= `Err(err!(...))`):
+Both of these issues can be solved with `Err!(...)`:
 
 ```rust
 use error_kind::Err;
@@ -391,18 +379,19 @@ fn process_data(data: &str) -> Result<u64, MyError> {
 }
 ```
 
-If you don't have the `alloc` feature enabled for this crate, the description format will be checked, but the expanded code will **not** contain a `format!` call.
+If you don't have the `alloc` feature enabled for this crate, the description format will be checked using `format_args!`, but the expanded code will **not** actually contain a `format!` call (no description will be provided).
 
 This allows no-alloc crates to write dynamic error descriptions which they can only conditionally enable on platforms that actually support them.
+<br />
 </details>
 
 ## Features
 
-| **Name**     | **Description**                                                                |
-|--------------|--------------------------------------------------------------------------------|
-| `alloc`      | Allows you to allocate diagnostic information, and wrap errors in `Arc`/`Box`. |
-| `backtrace`  | Allows capturing of a backtraces on error using `std::backtrace`.              |
-| `macros`     | Allows for use of all derive and attribute macros. *(enabled by default)*      |
+| **Name** | **Description**                                                                |
+|----------|--------------------------------------------------------------------------------|
+| `alloc`  | Allows you to allocate diagnostic information, and wrap errors in `Arc`/`Box`. |
+| `std`    | Allows capturing of a backtraces on error using `std::backtrace`.              |
+| `macros` | Allows for use of all derive and attribute macros. *(enabled by default)*      |
 
 ## When to Use
 

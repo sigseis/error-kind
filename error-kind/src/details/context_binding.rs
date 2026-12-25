@@ -26,7 +26,7 @@ mod sealed {
     impl<C: core::error::Error + Context> Sealed for SourceError<C> {}
 }
 
-/// A marker trait denoting a piece of context information.
+/// Denotes a piece of context information generically.
 ///
 /// These types are supposed to be passed into the [`WithContext`] functions.
 ///

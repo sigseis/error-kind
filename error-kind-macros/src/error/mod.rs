@@ -78,6 +78,7 @@ pub(super) fn expand_derive_macro(input: &DeriveInput) -> Result<TokenStream> {
             impl #impl_generics ::core::fmt::Display for #ident #type_generics #where_clause {
                 #[inline]
                 fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+                    f.write_str("error: ")?;
                     ::core::fmt::Display::fmt(&self.#error_kind_member, f)
                 }
             }
