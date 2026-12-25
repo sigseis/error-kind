@@ -12,6 +12,7 @@ mod tests;
 // =============================================================================
 
 // -----------------------------------------------------------------------------
+use crate::ErrorKind;
 use crate::envelope::setting::Setting;
 use crate::envelope::{ConfigurableEnvelope, Enabled};
 use core::marker::PhantomData;
@@ -83,3 +84,15 @@ impl<L: Setting> crate::envelope::Options for Options<L> {
 ///    at my-crate/src/main.rs:22:1
 /// ```
 pub type Diagnostic<K, L = Enabled> = ConfigurableEnvelope<K, Options<L>>;
+
+// =============================================================================
+// IMPLS
+// =============================================================================
+
+// -----------------------------------------------------------------------------
+impl<K: ErrorKind, L: Setting> Diagnostic<K, L> {
+    /// Returns the error kind from the envelope.
+    pub fn error_kind(&self) -> K {
+        self.kind
+    }
+}

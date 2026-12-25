@@ -18,12 +18,20 @@ use crate::Context;
 // TRAITS
 // =============================================================================
 
+// -----------------------------------------------------------------------------
+mod sealed {
+    use super::*;
+    pub trait Sealed {}
+    impl<C: Context> Sealed for C {}
+    impl<C: core::error::Error + Context> Sealed for SourceError<C> {}
+}
+
 /// A marker trait denoting a piece of context information.
 ///
 /// These types are supposed to be passed into the [`WithContext`] functions.
 ///
 /// [`WithContext`]: crate::WithContext
-pub trait ContextBinding: Send + Sync + 'static {
+pub trait ContextBinding: sealed::Sealed + Send + Sync + 'static {
     /// Casts the context binding to the context value.
     fn as_context(&self) -> &dyn Context;
 

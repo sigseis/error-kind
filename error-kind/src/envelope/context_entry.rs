@@ -6,7 +6,6 @@
 use crate::details::ContextBinding;
 use crate::envelope::setting::Setting;
 use crate::envelope::{Enabled, Maybe};
-use core::any::Any;
 use core::fmt::{Debug, Display, Formatter};
 use core::panic::Location;
 use std_alloc::sync::Arc;
@@ -16,7 +15,7 @@ use std_alloc::sync::Arc;
 // =============================================================================
 
 /// An entry providing context information and an optional location.
-pub struct ContextEntry<L: Setting> {
+pub(crate) struct ContextEntry<L: Setting> {
     data: Arc<dyn ContextBinding>,
     location: Maybe<&'static Location<'static>, L>,
 }
@@ -36,24 +35,14 @@ impl<L: Setting> ContextEntry<L> {
         }
     }
 
-    /// Attempts to cast the context to a dynamic error.
     pub fn as_error(&self) -> Option<&(dyn core::error::Error + 'static)> {
         self.data.as_error()
     }
 
-    /// Attempts to cast the context to type `T`, returning `None` on failure.
-    #[inline]
-    pub fn downcast<T: Any + 'static>(&self) -> Option<&T> {
-        let any: &dyn Any = self.data.as_context();
+    #[cfg(all(feature = "macros", test))]
+    pub fn downcast<T: core::any::Any + 'static>(&self) -> Option<&T> {
+        let any: &dyn core::any::Any = self.data.as_context();
         any.downcast_ref()
-    }
-
-    /// Whether the type contained by this context matches `T`.
-    #[inline]
-    #[must_use]
-    pub fn is<T: Any + 'static>(&self) -> bool {
-        let any: &dyn Any = self.data.as_context();
-        any.is::<T>()
     }
 
     #[inline]
@@ -64,9 +53,7 @@ impl<L: Setting> ContextEntry<L> {
 
 // -----------------------------------------------------------------------------
 impl ContextEntry<Enabled> {
-    /// Returns the location in code that provided the context.
-    ///
-    /// This function is only available if location is enabled: `L = Enabled`
+    #[cfg(test)]
     #[inline]
     pub fn location(&self) -> &'static Location<'static> {
         self.location.as_ref()

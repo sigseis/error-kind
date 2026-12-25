@@ -20,11 +20,6 @@ release during this time, including patch releases.
 - Description data is now able to capture static strings if not configured to
   have the alloc feature.
 - Errors now return error source by looking through the context information.
-- Added `ContextEntry` type to grant access to context information.
-- Context information can be asked to attempt to downcast to the underlying
-  type (fallibly).
-- You can now access information from an envelope if desired (`description()`,
-  `location()`, `context()`, etc).
 - There is now one envelope implementation, `ConfigurableEnvelope`. The other
   pre-existing envelopes are now type aliases to this one envelope.
 - Added new `Options`, `Enabled`, and `Disabled` types for configuring the

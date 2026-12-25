@@ -6,6 +6,9 @@
 use super::*;
 use crate::ResultExt;
 use crate::envelope::Envelope;
+#[cfg(feature = "alloc")]
+use crate::test::ExternalError;
+#[cfg(feature = "alloc")]
 use core::num::ParseIntError;
 
 // =============================================================================
@@ -29,6 +32,7 @@ fn read_file(file: &str) -> Option<&'static str> {
 }
 
 // -----------------------------------------------------------------------------
+#[cfg(feature = "alloc")]
 macro_rules! test_extension_captured {
     (
         module=$module:ident,
@@ -56,7 +60,7 @@ macro_rules! test_extension_captured {
                 assert!(error.0.source().is_none()); // No error to capture.
                 let error = some_function("invalid-file.txt").unwrap_err();
                 assert_eq!(error.0.error_kind(), ErrorKind::FailedToConvert);
-                assert!(error.0.context()[0].downcast::<std::io::Error>().is_none());
+                assert!(error.0.context()[0].downcast::<ExternalError>().is_none());
                 assert!(error.0.context()[0].downcast::<ParseIntError>().is_some());
                 assert!(
                     error
@@ -125,7 +129,7 @@ test_extension_captured! {
 }
 
 // -----------------------------------------------------------------------------
-#[cfg(feature = "alloc")]
+#[cfg(feature = "backtrace")]
 test_extension_captured! {
     module = diagnostic,
     envelope = crate::envelope::Diagnostic<ErrorKind>,

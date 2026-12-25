@@ -4,9 +4,6 @@
 
 // -----------------------------------------------------------------------------
 use crate::details::{ContextBinding, Description};
-#[cfg(feature = "alloc")]
-use crate::envelope::ContextEntry;
-use crate::envelope::Enabled;
 #[cfg(feature = "backtrace")]
 use crate::envelope::data::BacktraceData;
 #[cfg(feature = "alloc")]
@@ -16,7 +13,6 @@ use crate::envelope::setting::Setting;
 use crate::envelope::{Envelope, Maybe, Options};
 use crate::{ErrorKind, WithContext};
 use core::fmt::{Debug, Display, Formatter};
-use core::panic::Location;
 #[cfg(feature = "alloc")]
 use std_alloc::boxed::Box;
 
@@ -57,28 +53,6 @@ use std_alloc::boxed::Box;
 /// specific combination of features, you can write your own [`Option`]s type,
 /// and configure your own envelope.
 ///
-/// ```rust
-/// # mod base {
-/// use error_kind::envelope::{ConfigurableEnvelope, Disabled, Enabled, Options};
-///
-/// // Hide your options in a private module so that you don't export it.
-/// mod options {
-///     use super::*;
-///
-///     pub enum CustomOptions {}
-///     impl Options for CustomOptions {
-///         type Backtrace = Enabled;
-///         type Context = Disabled;
-///         type Description = Disabled;
-///         type Location = Disabled;
-///     }
-/// }
-///
-/// // Then type alias your configured envelope.
-/// pub type Backtrace<K> = ConfigurableEnvelope<K, options::CustomOptions>;
-/// # }
-/// ```
-///
 /// If you don't like the way this error envelope formats, you can create your
 /// own envelope by implementing the [`Envelope`] trait on a separate type.
 pub struct ConfigurableEnvelope<K, O: Options> {
@@ -87,48 +61,30 @@ pub struct ConfigurableEnvelope<K, O: Options> {
     #[cfg(feature = "alloc")]
     context: Maybe<ContextData<O::Location>, O::Context>,
     description: Maybe<DescriptionData, O::Description>,
-    kind: K,
+    pub(crate) kind: K,
     location: Maybe<LocationData, O::Location>,
 }
 
 // -----------------------------------------------------------------------------
-#[cfg(feature = "backtrace")]
-impl<K, O: Options<Backtrace = Enabled>> ConfigurableEnvelope<K, O> {
-    /// Whether the envelope was able to capture a backtrace or not.
-    pub fn has_backtrace(&self) -> bool {
-        self.backtrace.as_ref().has_backtrace()
-    }
-}
-
-// -----------------------------------------------------------------------------
-#[cfg(feature = "alloc")]
-impl<K, O: Options<Context = Enabled>> ConfigurableEnvelope<K, O> {
-    /// Returns a slice for all of the context entries.
-    pub fn context(&self) -> &[ContextEntry<O::Location>] {
+#[cfg(all(test, feature = "alloc"))]
+impl<K, O: Options<Context = crate::envelope::Enabled>> ConfigurableEnvelope<K, O> {
+    pub(crate) fn context(&self) -> &[crate::envelope::ContextEntry<O::Location>] {
         self.context.as_ref().as_slice()
     }
 }
 
 // -----------------------------------------------------------------------------
-impl<K, O: Options<Description = Enabled>> ConfigurableEnvelope<K, O> {
-    /// Returns a description if one was provided.
-    pub fn description(&self) -> Option<&str> {
+#[cfg(test)]
+impl<K, O: Options<Description = crate::envelope::Enabled>> ConfigurableEnvelope<K, O> {
+    pub(crate) fn description(&self) -> Option<&str> {
         self.description.as_ref().as_str()
     }
 }
 
 // -----------------------------------------------------------------------------
-impl<K: ErrorKind, O: Options> ConfigurableEnvelope<K, O> {
-    /// Returns the error kind from the envelope.
-    pub fn error_kind(&self) -> K {
-        self.kind
-    }
-}
-
-// -----------------------------------------------------------------------------
-impl<K: ErrorKind, O: Options<Location = Enabled>> ConfigurableEnvelope<K, O> {
-    /// Returns the location of the error if one was captured.
-    pub fn location(&self) -> Option<&'static Location<'static>> {
+#[cfg(test)]
+impl<K: ErrorKind, O: Options<Location = crate::envelope::Enabled>> ConfigurableEnvelope<K, O> {
+    pub(crate) fn location(&self) -> Option<&'static core::panic::Location<'static>> {
         self.location.as_ref().location()
     }
 }

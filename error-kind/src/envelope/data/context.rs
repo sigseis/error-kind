@@ -74,7 +74,7 @@ impl<'a, 'b> Write for IndentedWriter<'a, 'b> {
 
 // -----------------------------------------------------------------------------
 impl<L: Setting> ContextData<L> {
-    #[inline]
+    #[cfg(test)]
     pub fn as_slice(&self) -> &[ContextEntry<L>] {
         self.inner.as_slice()
     }

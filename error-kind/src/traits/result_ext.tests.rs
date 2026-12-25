@@ -5,6 +5,8 @@
 // -----------------------------------------------------------------------------
 use super::*;
 use crate::envelope::Envelope;
+use crate::test::ExternalError;
+#[cfg(feature = "alloc")]
 use core::num::ParseIntError;
 
 // =============================================================================
@@ -19,15 +21,16 @@ enum ErrorKind {
 }
 
 // -----------------------------------------------------------------------------
-fn read_file(file: &str) -> Result<&'static str, std::io::Error> {
+fn read_file(file: &str) -> Result<&'static str, ExternalError> {
     match file {
-        "missing-file.txt" => Err(std::io::Error::other("file not found")),
+        "missing-file.txt" => Err(ExternalError("file not found")),
         "invalid-file.txt" => Ok("invalid-file"),
         _ => Ok("0"),
     }
 }
 
 // -----------------------------------------------------------------------------
+#[cfg(feature = "alloc")]
 macro_rules! test_extension_captured {
     (
         module=$module:ident,
@@ -70,12 +73,12 @@ macro_rules! test_extension_captured {
                 }
                 let error = some_function("missing-file.txt").unwrap_err();
                 assert_eq!(error.0.error_kind(), ErrorKind::FileNotFound);
-                assert!(error.0.context()[0].downcast::<std::io::Error>().is_some());
+                assert!(error.0.context()[0].downcast::<ExternalError>().is_some());
                 assert!(error.0.context()[0].downcast::<ParseIntError>().is_none());
                 assert!(error.0.source().is_none()); // Not captured as source error.
                 let error = some_function("invalid-file.txt").unwrap_err();
                 assert_eq!(error.0.error_kind(), ErrorKind::FailedToConvert);
-                assert!(error.0.context()[0].downcast::<std::io::Error>().is_none());
+                assert!(error.0.context()[0].downcast::<ExternalError>().is_none());
                 assert!(error.0.context()[0].downcast::<ParseIntError>().is_some());
                 assert!(error.0.source().is_none()); // Not captured as source error.
             }
@@ -91,18 +94,18 @@ macro_rules! test_extension_captured {
                 }
                 let error = some_function("missing-file.txt").unwrap_err();
                 assert_eq!(error.0.error_kind(), ErrorKind::FileNotFound);
-                assert!(error.0.context()[0].downcast::<std::io::Error>().is_some());
+                assert!(error.0.context()[0].downcast::<ExternalError>().is_some());
                 assert!(error.0.context()[0].downcast::<ParseIntError>().is_none());
                 assert!(
                     error
                         .0
                         .source()
-                        .and_then(|s| s.downcast_ref::<std::io::Error>())
+                        .and_then(|s| s.downcast_ref::<ExternalError>())
                         .is_some()
                 );
                 let error = some_function("invalid-file.txt").unwrap_err();
                 assert_eq!(error.0.error_kind(), ErrorKind::FailedToConvert);
-                assert!(error.0.context()[0].downcast::<std::io::Error>().is_none());
+                assert!(error.0.context()[0].downcast::<ExternalError>().is_none());
                 assert!(error.0.context()[0].downcast::<ParseIntError>().is_some());
                 assert!(
                     error
@@ -207,7 +210,7 @@ test_extension_captured! {
 }
 
 // -----------------------------------------------------------------------------
-#[cfg(feature = "alloc")]
+#[cfg(feature = "backtrace")]
 test_extension_captured! {
     module = diagnostic,
     envelope = crate::envelope::Diagnostic<ErrorKind>,
