@@ -6,6 +6,7 @@
 mod crate_path;
 mod error_config;
 mod error_fmt;
+mod generics_ext;
 mod trait_kind;
 
 // =============================================================================
@@ -16,4 +17,5 @@ mod trait_kind;
 pub use crate_path::*;
 pub use error_config::*;
 pub use error_fmt::*;
+pub use generics_ext::*;
 pub use trait_kind::*;

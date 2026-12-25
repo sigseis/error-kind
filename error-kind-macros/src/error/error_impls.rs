@@ -3,15 +3,12 @@
 // =============================================================================
 
 // -----------------------------------------------------------------------------
-use crate::common::{ErrorConfig, crate_path};
+use crate::common::{ErrorConfig, GenericsExt, crate_path};
 use proc_macro2::{Span, TokenStream};
 use quote::quote;
-use syn::punctuated::Punctuated;
 use syn::spanned::Spanned;
-use syn::token::Where;
 use syn::{
-    DeriveInput, Error, Expr, Field, Generics, Member, Result, Type, TypeParamBound, WhereClause,
-    parse_quote,
+    DeriveInput, Error, Expr, Field, Generics, Member, Result, Type, TypeParamBound, parse_quote,
 };
 
 // =============================================================================
@@ -83,17 +80,10 @@ pub fn expand_error_from_impls(
         .domains
         .iter()
         .map(|domain_type| {
-            let mut generics = input.generics.clone();
-            let where_clause = generics.where_clause.get_or_insert_with(|| WhereClause {
-                where_token: Where::default(),
-                predicates: Punctuated::new(),
-            });
-            where_clause
-                .predicates
-                .push(parse_quote!(#error_param: #crate_path::details::IsNot<#domain_type>));
-            where_clause
-                .predicates
-                .push(parse_quote!(#domain_type: ::core::convert::From<#error_param>));
+            let generics = input.generics.with_where_predicates(&[
+                parse_quote!(#error_param: #crate_path::details::IsNot<#domain_type>),
+                parse_quote!(#domain_type: ::core::convert::From<#error_param>),
+            ]);
             let (impl_generics, type_generics, where_clause) = generics.split_for_impl();
             quote!(
                 impl #impl_generics From<#ident #type_generics> for #ident<#domain_type> #where_clause
@@ -167,15 +157,8 @@ pub fn get_target_generics(input: &DeriveInput, error_kind_field: &Field) -> Gen
     // that the error_kind_field implements the `Envelope` trait.
     let crate_path = crate_path();
     let error_kind_type = &error_kind_field.ty;
-    let where_clause = generics.where_clause.get_or_insert_with(|| WhereClause {
-        where_token: Where::default(),
-        predicates: Default::default(),
-    });
-    where_clause.predicates.push(parse_quote!(
-        #error_kind_type: #crate_path::envelope::Envelope
-    ));
-
     generics
+        .with_where_predicates(&[parse_quote!(#error_kind_type: #crate_path::envelope::Envelope)])
 }
 
 // -----------------------------------------------------------------------------

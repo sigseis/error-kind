@@ -10,6 +10,7 @@ use error_kind::ErrorKind;
 // =============================================================================
 
 // -----------------------------------------------------------------------------
+#[non_exhaustive]
 #[derive(Copy, Clone, Debug, ErrorKind, Eq, Hash, Ord, PartialEq, PartialOrd)]
 enum ErrorKinds {
     ExampleVariantA,

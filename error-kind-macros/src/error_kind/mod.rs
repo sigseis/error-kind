@@ -10,11 +10,11 @@ mod display;
 // =============================================================================
 
 // -----------------------------------------------------------------------------
-use crate::common::{ErrorConfig, TraitKind, crate_path};
+use crate::common::{ErrorConfig, GenericsExt, TraitKind, crate_path};
 use proc_macro2::Span;
 use proc_macro2::TokenStream;
 use quote::quote;
-use syn::{Data, DeriveInput, Error, Result};
+use syn::{Data, DeriveInput, Error, Result, parse_quote};
 
 // =============================================================================
 // IMPLS
@@ -51,7 +51,12 @@ pub(super) fn expand_derive_macro(input: &DeriveInput) -> Result<TokenStream> {
         display::expand_display_impl(input, data)?,
     );
     let ident = &input.ident;
-    let (impl_generics, type_generics, where_clause) = input.generics.split_for_impl();
+    let generics = input.generics.with_type_bounds(&[
+        parse_quote!(::core::fmt::Debug),
+        parse_quote!(::core::fmt::Display),
+        parse_quote!(::core::marker::Copy),
+    ]);
+    let (impl_generics, type_generics, where_clause) = generics.split_for_impl();
     let crate_path = crate_path();
     Ok(quote!(
         impl #impl_generics #crate_path::ErrorKind for #ident #type_generics #where_clause {}

@@ -10,14 +10,19 @@ use error_kind::ErrorKind;
 // =============================================================================
 
 // -----------------------------------------------------------------------------
+#[non_exhaustive]
 #[derive(Copy, Clone, Debug, ErrorKind, Eq, Hash, Ord, PartialEq, PartialOrd)]
-enum ErrorKinds {
+enum ErrorKindsTmpl<'a, T> {
     ExampleVariantA(),
     ExampleVariantB(bool),
     ExampleVariantC(#[name = "named"] bool, u32),
     #[error("change the error text: {field_0}")]
     ExampleVariantD(bool),
+    ExampleVariantE(&'a str, T),
 }
+
+// -----------------------------------------------------------------------------
+type ErrorKinds = ErrorKindsTmpl<'static, bool>;
 
 // =============================================================================
 // TESTS
@@ -50,6 +55,15 @@ fn display() {
     assert_eq!(
         format!("{}", ErrorKinds::ExampleVariantD(false)),
         "change the error text: false",
+    );
+    #[rustfmt::skip]
+    assert_eq!(
+        format!("{}", ErrorKinds::ExampleVariantE("value", true)),
+        concat!(
+            "example variant e\n",
+            "  0: value\n",
+            "  1: true",
+        ),
     );
 }
 

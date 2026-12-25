@@ -10,8 +10,9 @@ use error_kind::ErrorKind;
 // =============================================================================
 
 // -----------------------------------------------------------------------------
+#[non_exhaustive]
 #[derive(Copy, Clone, Debug, ErrorKind, Eq, Hash, Ord, PartialEq, PartialOrd)]
-enum ErrorKinds {
+enum ErrorKindsTmpl<'a, T> {
     ExampleVariantA {},
     ExampleVariantB {
         value: bool,
@@ -25,7 +26,14 @@ enum ErrorKinds {
     ExampleVariantD {
         value: bool,
     },
+    ExampleVariantE {
+        borrowed: &'a str,
+        owned: T,
+    },
 }
+
+// -----------------------------------------------------------------------------
+type ErrorKinds = ErrorKindsTmpl<'static, bool>;
 
 // =============================================================================
 // TESTS
@@ -58,6 +66,21 @@ fn display() {
     assert_eq!(
         format!("{}", ErrorKinds::ExampleVariantD { value: false }),
         "change the error text: false",
+    );
+    #[rustfmt::skip]
+    assert_eq!(
+        format!(
+            "{}",
+            ErrorKinds::ExampleVariantE {
+                borrowed: "value",
+                owned: true
+            }
+        ),
+        concat!(
+            "example variant e\n",
+            "  borrowed: value\n",
+            "  owned: true",
+        ),
     );
 }
 
