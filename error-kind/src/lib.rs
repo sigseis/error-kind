@@ -33,6 +33,12 @@ pub mod envelope;
 mod macros;
 mod traits;
 
+// -----------------------------------------------------------------------------
+// Helpful unit testing utils.
+// -----------------------------------------------------------------------------
+#[cfg(test)]
+pub(crate) mod test;
+
 // =============================================================================
 // RE-EXPORTS
 // =============================================================================
@@ -51,22 +57,28 @@ pub mod __private {
 }
 
 // -----------------------------------------------------------------------------
-/// Automatically derive the [`Error`] trait
 ///
+/// Automatically derive the [`Error`] trait.
+///
+// -----------------------------------------------------------------------------
 #[cfg(feature = "macros")]
 #[doc(inline)]
 pub use error_kind_macros::Error;
 
 // -----------------------------------------------------------------------------
-/// Automatically derive the [`ErrorDomain`] trait
 ///
+/// Automatically derive the [`ErrorDomain`] trait.
+///
+// -----------------------------------------------------------------------------
 #[cfg(feature = "macros")]
 #[doc(inline)]
 pub use error_kind_macros::ErrorDomain;
 
 // -----------------------------------------------------------------------------
-/// Automatically derive the [`ErrorKind`] trait
 ///
+/// Automatically derive the [`ErrorKind`] trait.
+///
+// -----------------------------------------------------------------------------
 #[cfg(feature = "macros")]
 #[doc(inline)]
 pub use error_kind_macros::ErrorKind;

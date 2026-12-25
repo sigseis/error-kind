@@ -4,8 +4,8 @@
 
 // -----------------------------------------------------------------------------
 use crate::details::ContextBinding;
-use crate::envelope::Maybe;
 use crate::envelope::setting::Setting;
+use crate::envelope::{Enabled, Maybe};
 use core::any::Any;
 use core::fmt::{Debug, Display, Formatter};
 use core::panic::Location;
@@ -56,13 +56,20 @@ impl<L: Setting> ContextEntry<L> {
         any.is::<T>()
     }
 
+    #[inline]
+    pub(crate) fn location_opt(&self) -> Option<&'static Location<'static>> {
+        self.location.as_ref_opt().copied()
+    }
+}
+
+// -----------------------------------------------------------------------------
+impl ContextEntry<Enabled> {
     /// Returns the location in code that provided the context.
     ///
-    /// A location will be known if the context entry is `L = Enabled`.
-    /// Otherwise, the location will not be known.
+    /// This function is only available if location is enabled: `L = Enabled`
     #[inline]
-    pub fn location(&self) -> Option<&'static Location<'static>> {
-        self.location.as_ref_opt().copied()
+    pub fn location(&self) -> &'static Location<'static> {
+        self.location.as_ref()
     }
 }
 
@@ -85,10 +92,12 @@ impl<L: Setting> Clone for ContextEntry<L> {
 impl<L: Setting> Debug for ContextEntry<L> {
     #[inline]
     fn fmt(&self, f: &mut Formatter<'_>) -> core::fmt::Result {
-        f.debug_struct("ContextEntry")
-            .field("data", self.data.as_context())
-            .field("location", &self.location)
-            .finish()
+        let mut debug = f.debug_struct("ContextEntry");
+        debug.field("data", self.data.as_context());
+        if L::ENABLED {
+            debug.field("location", &self.location);
+        }
+        debug.finish()
     }
 }
 

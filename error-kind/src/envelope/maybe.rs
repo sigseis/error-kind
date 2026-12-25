@@ -12,6 +12,7 @@ use core::fmt::{Debug, Display};
 // =============================================================================
 
 // -----------------------------------------------------------------------------
+#[repr(transparent)]
 pub(crate) struct Maybe<T, S: Setting>(S::Storage<T>);
 
 // =============================================================================
@@ -24,9 +25,11 @@ impl<T, S: Setting> Maybe<T, S> {
     pub fn new(value: T) -> Self {
         Self(Storage::new(value))
     }
+    #[inline(always)]
     pub fn as_mut_opt(&mut self) -> Option<&mut T> {
         self.0.as_mut()
     }
+    #[inline(always)]
     pub fn as_ref_opt(&self) -> Option<&T> {
         self.0.as_ref()
     }

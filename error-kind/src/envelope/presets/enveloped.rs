@@ -1,10 +1,19 @@
 // =============================================================================
+// MODULES
+// =============================================================================
+
+// -----------------------------------------------------------------------------
+#[cfg(test)]
+#[path = "enveloped.tests.rs"]
+mod tests;
+
+// =============================================================================
 // USES
 // =============================================================================
 
 // -----------------------------------------------------------------------------
 use crate::envelope::setting::Setting;
-use crate::envelope::{ConfigurableEnvelope, Disabled, Enabled};
+use crate::envelope::{ConfigurableEnvelope, Disabled};
 use core::marker::PhantomData;
 
 // =============================================================================
@@ -17,7 +26,7 @@ impl<L: Setting> crate::envelope::Options for Options<L> {
     type Backtrace = Disabled;
     type Context = Disabled;
     type Description = Disabled;
-    type Location = Enabled;
+    type Location = L;
 }
 
 /// An envelope that collects only the error kind.

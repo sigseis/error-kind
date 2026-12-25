@@ -22,10 +22,12 @@ version = "0.0.2"
 
 # ------------------------------------------------------------------------------
 [workspace.dependencies]
+arrayvec = { version = "0.7", default-features = false }
 error-kind-macros = { path = "error-kind-macros", version = "0.0.2"}
 proc-macro2 = "1"
 quote = "1"
 syn = "2"
+trybuild = "1"
 typed-ident = { version = "0.0.6", features = ["proc-macro"] }
 
 # ------------------------------------------------------------------------------

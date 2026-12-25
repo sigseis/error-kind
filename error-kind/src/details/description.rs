@@ -21,19 +21,29 @@ use std_alloc::{borrow::Cow, string::String};
 
 // -----------------------------------------------------------------------------
 mod sealed {
+    #[cfg(feature = "alloc")]
     use super::*;
 
+    // Categorize string-like types (what we need in the end).
+    pub(super) trait DataType {}
+    impl DataType for &'static str {}
+    #[cfg(feature = "alloc")]
+    impl DataType for Cow<'static, str> {}
+    #[cfg(feature = "alloc")]
+    impl DataType for String {}
+
+    // Bless only certain types to be used as `Description`.
+    //
+    // This seems redundant, but we don't want to allow for nests of
+    // closures. This allows us to explicitly say the result must be
+    // string-like (instead of saying it also must be `Sealed`).
     pub trait Sealed {}
-
     impl Sealed for &'static str {}
-
     #[cfg(feature = "alloc")]
     impl Sealed for Cow<'static, str> {}
-
     #[cfg(feature = "alloc")]
     impl Sealed for String {}
-
-    impl<D: Description, F: FnOnce() -> D> Sealed for F {}
+    impl<S: DataType, F: FnOnce() -> S> Sealed for F {}
 }
 
 // =============================================================================
@@ -88,7 +98,7 @@ impl Description for &'static str {
 }
 
 // -----------------------------------------------------------------------------
-impl<D: Description, F: FnOnce() -> D> Description for F {
+impl<D: Description + sealed::DataType, F: FnOnce() -> D> Description for F {
     #[inline(always)]
     fn into_borrowed(self) -> Option<&'static str> {
         (self)().into_borrowed()

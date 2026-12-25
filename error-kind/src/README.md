@@ -162,6 +162,7 @@ pub enum ErrorKind {
     // ...
 }
 
+# #[allow(unexpected_cfgs)]
 #[derive(Clone, Debug, error_kind::Error)]
 pub struct Error {
     #[cfg(feature = "debug")]
@@ -341,7 +342,7 @@ Context is a stack, so this pushes some new context onto the stack. And, like us
 # use std::path::Path;
 # #[derive(Clone, Copy, Debug, error_kind::ErrorKind)]
 # enum MyErrorKind { Variant }
-# #[derive(Clone, Copy, Debug, error_kind::Error)]
+# #[derive(Clone, Debug, error_kind::Error)]
 # struct MyError(MyErrorKind);
 # fn read_file(file: &Path) -> Result<String, MyError> { todo!() }
 use error_kind::error;
@@ -361,7 +362,7 @@ Semantically, this is equivalent to rewriting the function like so:
 # use std::path::Path;
 # #[derive(Clone, Copy, Debug, error_kind::ErrorKind)]
 # enum MyErrorKind { Variant }
-# #[derive(Clone, Copy, Debug, error_kind::Error)]
+# #[derive(Clone, Debug, error_kind::Error)]
 # struct MyError(MyErrorKind);
 # fn read_file(file: &Path) -> Result<String, MyError> { todo!() }
 use error_kind::error;
@@ -385,7 +386,7 @@ Aside from context information, errors can have an attached description:
 # use std::path::Path;
 # #[derive(Clone, Copy, Debug, error_kind::ErrorKind)]
 # enum MyErrorKind { EmptyData, UnexpectedZero }
-# #[derive(Clone, Copy, Debug, error_kind::Error)]
+# #[derive(Clone, Debug, error_kind::Error)]
 # struct MyError(MyErrorKind);
 # fn read_file(file: &Path) -> Result<String, MyError> { todo!() }
 use error_kind::{error, TrivialError};
@@ -416,7 +417,7 @@ Both of these issues can be solved with `Err!(...)` (~= `Err(`[`err!`]`(...))`):
 # use std::path::Path;
 # #[derive(Clone, Copy, Debug, error_kind::ErrorKind)]
 # enum MyErrorKind { EmptyData, UnexpectedZero }
-# #[derive(Clone, Copy, Debug, error_kind::Error)]
+# #[derive(Clone, Debug, error_kind::Error)]
 # struct MyError(MyErrorKind);
 # fn read_file(file: &Path) -> Result<String, MyError> { todo!() }
 use error_kind::Err;
