@@ -51,8 +51,8 @@ pub(super) fn expand_trait_impl(input: &DeriveInput, data: &DataEnum) -> Result<
     let ident = &input.ident;
     let (impl_generics, type_generics, where_clause) = input.generics.split_for_impl();
     Ok(quote!(
-        impl #impl_generics core::fmt::Display for #ident #type_generics #where_clause {
-            fn fmt(&self, __ErrorCode_Formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        impl #impl_generics ::core::fmt::Display for #ident #type_generics #where_clause {
+            fn fmt(&self, __ErrorCode_Formatter: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
                 #fmt_impl
             }
         }

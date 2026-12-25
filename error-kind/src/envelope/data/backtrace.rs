@@ -34,11 +34,6 @@ impl BacktraceData {
             },
         }
     }
-
-    #[inline]
-    pub fn has_backtrace(&self) -> bool {
-        self.inner.is_some()
-    }
 }
 
 // =============================================================================

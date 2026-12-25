@@ -19,10 +19,10 @@ pub trait Setting {
 // TYPES
 // =============================================================================
 
-/// Enables a feature in an implementation of an [`Option`] configuration.
+/// Enables a feature configured by a trait implementation.
 pub enum Enabled {}
 
-/// Disables a feature in an implementation of an [`Option`] configuration.
+/// Disables a feature configured by a trait implementation.
 pub enum Disabled {}
 
 // =============================================================================

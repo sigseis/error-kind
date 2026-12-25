@@ -21,12 +21,12 @@ mod storage;
 // =============================================================================
 
 // -----------------------------------------------------------------------------
-pub use configurable_envelope::*;
+pub(crate) use configurable_envelope::*;
 #[cfg(feature = "alloc")]
-pub use context_entry::*;
+pub(crate) use context_entry::*;
 pub use envelope::*;
 pub(crate) use maybe::*;
-pub use options::*;
+pub(crate) use options::*;
 pub use presets::*;
 pub use setting::{Disabled, Enabled};
 pub(crate) use storage::*;

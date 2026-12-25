@@ -7,8 +7,6 @@ Envelopes an [`ErrorKind`] to collect optional diagnostic information.
 
 These types **do not compose**, so you cannot `Described<Diagnostic<K>>`.
 
-However, they're just convenient type aliases to [`ConfigurableEnvelope`] with certain [`Options`] set, so you can configure your own envelope if you'd like. Or, if you disagree with how errors are displayed, you can define your own envelope.
-
 Using an envelope is optional, `ErrorKind` by itself just ignores all diagnostic information.
 
 [`ErrorKind`]: crate::ErrorKind
