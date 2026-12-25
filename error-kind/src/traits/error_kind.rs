@@ -180,7 +180,6 @@ impl<K: ErrorKind> Envelope for K {
     type Kind = Self;
     type Envelope<T: ErrorKind> = T;
 
-    #[track_caller]
     #[inline(always)]
     fn convert<T>(self) -> Self::Envelope<T>
     where
@@ -210,7 +209,6 @@ impl<K: ErrorKind> Envelope for K {
 
 // -----------------------------------------------------------------------------
 impl<K: ErrorKind> WithContext for K {
-    #[track_caller]
     #[inline(always)]
     fn with_context<C, F>(self, _context: F) -> Self
     where

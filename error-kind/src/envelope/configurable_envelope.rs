@@ -19,10 +19,6 @@ use core::fmt::{Debug, Display, Formatter};
 use core::panic::Location;
 #[cfg(feature = "alloc")]
 use std_alloc::boxed::Box;
-#[cfg(feature = "alloc")]
-use std_alloc::rc::Rc;
-#[cfg(feature = "alloc")]
-use std_alloc::sync::Arc;
 
 // =============================================================================
 // TYPES
@@ -137,37 +133,21 @@ impl<K: ErrorKind, O: Options<Location = Enabled>> ConfigurableEnvelope<K, O> {
     }
 }
 
-// =============================================================================
-// IMPLS
-// =============================================================================
-
 // -----------------------------------------------------------------------------
-#[cfg(feature = "alloc")]
 impl<K: ErrorKind, O: Options> ConfigurableEnvelope<K, O> {
     #[track_caller]
     #[inline]
+    #[allow(unused_mut)]
+    #[allow(unused_variables)]
     fn push_context<C, F>(&mut self, context: F)
     where
         C: ContextBinding,
         F: FnOnce() -> C,
     {
+        #[cfg(feature = "alloc")]
         if let Some(data) = self.context.as_mut_opt() {
-            data.push(context);
+            data.push(context());
         }
-    }
-    fn push_context_arc<C, F>(self: &mut Arc<ConfigurableEnvelope<K, O>>, context: F)
-    where
-        C: ContextBinding,
-        F: FnOnce() -> C,
-    {
-        Arc::make_mut(self).push_context(context);
-    }
-    fn push_context_rc<C, F>(self: &mut Rc<ConfigurableEnvelope<K, O>>, context: F)
-    where
-        C: ContextBinding,
-        F: FnOnce() -> C,
-    {
-        Rc::make_mut(self).push_context(context);
     }
 }
 
@@ -310,27 +290,8 @@ impl<K: ErrorKind, O: Options> WithContext for ConfigurableEnvelope<K, O> {
         C: ContextBinding,
         F: FnOnce() -> C,
     {
-        #[cfg(feature = "alloc")]
         if O::Context::ENABLED {
             self.push_context(context);
-        }
-        self
-    }
-}
-
-// -----------------------------------------------------------------------------
-#[cfg(feature = "alloc")]
-impl<K: ErrorKind, O: Options> WithContext for Arc<ConfigurableEnvelope<K, O>> {
-    #[track_caller]
-    #[inline(always)]
-    fn with_context<C, F>(mut self, context: F) -> Self
-    where
-        C: ContextBinding,
-        F: FnOnce() -> C,
-    {
-        #[cfg(feature = "alloc")]
-        if O::Context::ENABLED {
-            self.push_context_arc(context);
         }
         self
     }
@@ -340,35 +301,14 @@ impl<K: ErrorKind, O: Options> WithContext for Arc<ConfigurableEnvelope<K, O>> {
 #[cfg(feature = "alloc")]
 impl<K: ErrorKind, O: Options> WithContext for Box<ConfigurableEnvelope<K, O>> {
     #[track_caller]
-    #[inline(always)]
-    fn with_context<C, F>(mut self, context: F) -> Self
+    #[inline]
+    fn with_context<C, F>(self, context: F) -> Self
     where
         C: ContextBinding,
         F: FnOnce() -> C,
     {
-        #[cfg(feature = "alloc")]
-        if O::Context::ENABLED {
-            self.push_context(context);
-        }
-        self
-    }
-}
-
-// -----------------------------------------------------------------------------
-#[cfg(feature = "alloc")]
-impl<K: ErrorKind, O: Options> WithContext for Rc<ConfigurableEnvelope<K, O>> {
-    #[track_caller]
-    #[inline(always)]
-    fn with_context<C, F>(mut self, context: F) -> Self
-    where
-        C: ContextBinding,
-        F: FnOnce() -> C,
-    {
-        #[cfg(feature = "alloc")]
-        if O::Context::ENABLED {
-            self.push_context_rc(context);
-        }
-        self
+        let (data, uninit) = Box::take(self);
+        Box::write(uninit, data.with_context(context))
     }
 }
 
@@ -458,48 +398,6 @@ impl<K: ErrorKind, O: Options> Envelope for ConfigurableEnvelope<K, O> {
 
 // -----------------------------------------------------------------------------
 #[cfg(feature = "alloc")]
-impl<K: ErrorKind, O: Options> Envelope for Arc<ConfigurableEnvelope<K, O>> {
-    type Kind = K;
-    type Envelope<T: ErrorKind> = Arc<ConfigurableEnvelope<T, O>>;
-
-    #[track_caller]
-    #[inline]
-    fn convert<T>(self) -> Self::Envelope<T>
-    where
-        T: ErrorKind + From<Self::Kind>,
-    {
-        Arc::new(Arc::unwrap_or_clone(self).convert())
-    }
-
-    #[track_caller]
-    #[inline]
-    fn error_kind(&self) -> Self::Kind {
-        self.kind
-    }
-
-    #[track_caller]
-    #[inline]
-    fn new(kind: Self::Kind) -> Self {
-        Arc::new(ConfigurableEnvelope::new(kind))
-    }
-
-    #[inline]
-    fn source(&self) -> Option<&(dyn core::error::Error + 'static)> {
-        (**self).source()
-    }
-
-    #[track_caller]
-    #[inline]
-    fn with_description<D>(kind: Self::Kind, description: D) -> Self
-    where
-        D: Description,
-    {
-        Arc::new(ConfigurableEnvelope::with_description(kind, description))
-    }
-}
-
-// -----------------------------------------------------------------------------
-#[cfg(feature = "alloc")]
 impl<K: ErrorKind, O: Options> Envelope for Box<ConfigurableEnvelope<K, O>> {
     type Kind = K;
     type Envelope<T: ErrorKind> = Box<ConfigurableEnvelope<T, O>>;
@@ -516,13 +414,13 @@ impl<K: ErrorKind, O: Options> Envelope for Box<ConfigurableEnvelope<K, O>> {
     #[track_caller]
     #[inline]
     fn error_kind(&self) -> Self::Kind {
-        self.kind
+        (**self).error_kind()
     }
 
     #[track_caller]
     #[inline]
     fn new(kind: Self::Kind) -> Self {
-        Box::new(ConfigurableEnvelope::new(kind))
+        Box::new(Envelope::new(kind))
     }
 
     #[inline]
@@ -536,48 +434,6 @@ impl<K: ErrorKind, O: Options> Envelope for Box<ConfigurableEnvelope<K, O>> {
     where
         D: Description,
     {
-        Box::new(ConfigurableEnvelope::with_description(kind, description))
-    }
-}
-
-// -----------------------------------------------------------------------------
-#[cfg(feature = "alloc")]
-impl<K: ErrorKind, O: Options> Envelope for Rc<ConfigurableEnvelope<K, O>> {
-    type Kind = K;
-    type Envelope<T: ErrorKind> = Rc<ConfigurableEnvelope<T, O>>;
-
-    #[track_caller]
-    #[inline]
-    fn convert<T>(self) -> Self::Envelope<T>
-    where
-        T: ErrorKind + From<Self::Kind>,
-    {
-        Rc::new(Rc::unwrap_or_clone(self).convert())
-    }
-
-    #[track_caller]
-    #[inline]
-    fn error_kind(&self) -> Self::Kind {
-        self.kind
-    }
-
-    #[track_caller]
-    #[inline]
-    fn new(kind: Self::Kind) -> Self {
-        Rc::new(ConfigurableEnvelope::new(kind))
-    }
-
-    #[inline]
-    fn source(&self) -> Option<&(dyn core::error::Error + 'static)> {
-        (**self).source()
-    }
-
-    #[track_caller]
-    #[inline]
-    fn with_description<D>(kind: Self::Kind, description: D) -> Self
-    where
-        D: Description,
-    {
-        Rc::new(ConfigurableEnvelope::with_description(kind, description))
+        Box::new(Envelope::with_description(kind, description))
     }
 }

@@ -3,7 +3,7 @@
 // =============================================================================
 
 // -----------------------------------------------------------------------------
-use core::fmt::{Display, Formatter};
+use core::fmt::{Debug, Display, Formatter};
 use std::backtrace::{Backtrace, BacktraceStatus};
 use std_alloc::sync::Arc;
 
@@ -12,7 +12,7 @@ use std_alloc::sync::Arc;
 // =============================================================================
 
 // -----------------------------------------------------------------------------
-#[derive(Clone, Debug, Default)]
+#[derive(Clone, Default)]
 pub(crate) struct BacktraceData {
     inner: Option<Arc<Backtrace>>,
 }
@@ -34,6 +34,7 @@ impl BacktraceData {
             },
         }
     }
+
     #[inline]
     pub fn has_backtrace(&self) -> bool {
         self.inner.is_some()
@@ -43,6 +44,14 @@ impl BacktraceData {
 // =============================================================================
 // TRAIT IMPLS
 // =============================================================================
+
+// -----------------------------------------------------------------------------
+impl Debug for BacktraceData {
+    #[inline]
+    fn fmt(&self, f: &mut Formatter<'_>) -> core::fmt::Result {
+        Debug::fmt(&self.inner, f)
+    }
+}
 
 // -----------------------------------------------------------------------------
 impl Display for BacktraceData {

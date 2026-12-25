@@ -4,6 +4,12 @@
 
 // -----------------------------------------------------------------------------
 use crate::details::ContextBinding;
+#[cfg(feature = "alloc")]
+use crate::envelope::Envelope;
+#[cfg(feature = "alloc")]
+use std_alloc::rc::Rc;
+#[cfg(feature = "alloc")]
+use std_alloc::sync::Arc;
 
 // =============================================================================
 // TYPES
@@ -19,7 +25,7 @@ use crate::details::ContextBinding;
 /// define your [`Error`] type.
 ///
 /// [`Error`]: crate::Error
-pub trait WithContext {
+pub trait WithContext: Sized {
     /// Provide human-readable context about why an error occurred.
     ///
     /// Context is collected if the error supports it with the proper
@@ -68,5 +74,33 @@ impl<T, E: WithContext> WithContext for Result<T, E> {
             Ok(val) => Ok(val),
             Err(err) => Err(err.with_context(context)),
         }
+    }
+}
+
+// -----------------------------------------------------------------------------
+#[cfg(feature = "alloc")]
+impl<E: Envelope> WithContext for Arc<E> {
+    #[track_caller]
+    #[inline]
+    fn with_context<C, F>(self, context: F) -> Self
+    where
+        C: ContextBinding,
+        F: FnOnce() -> C,
+    {
+        Arc::new(Arc::unwrap_or_clone(self).with_context(context))
+    }
+}
+
+// -----------------------------------------------------------------------------
+#[cfg(feature = "alloc")]
+impl<E: Envelope> WithContext for Rc<E> {
+    #[track_caller]
+    #[inline]
+    fn with_context<C, F>(self, context: F) -> Self
+    where
+        C: ContextBinding,
+        F: FnOnce() -> C,
+    {
+        Rc::new(Rc::unwrap_or_clone(self).with_context(context))
     }
 }

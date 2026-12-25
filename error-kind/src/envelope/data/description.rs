@@ -1,10 +1,19 @@
 // =============================================================================
+// MODULES
+// =============================================================================
+
+// -----------------------------------------------------------------------------
+#[cfg(test)]
+#[path = "description.tests.rs"]
+mod tests;
+
+// =============================================================================
 // USES
 // =============================================================================
 
 // -----------------------------------------------------------------------------
 use crate::details::Description;
-use core::fmt::{Display, Formatter};
+use core::fmt::{Debug, Display, Formatter};
 #[cfg(feature = "alloc")]
 use std_alloc::borrow::{Borrow, Cow};
 
@@ -13,7 +22,7 @@ use std_alloc::borrow::{Borrow, Cow};
 // =============================================================================
 
 // -----------------------------------------------------------------------------
-#[derive(Clone, Debug, Default)]
+#[derive(Clone, Default)]
 pub(crate) struct DescriptionData {
     #[cfg(feature = "alloc")]
     inner: Cow<'static, str>,
@@ -78,13 +87,21 @@ impl DescriptionData {
 // =============================================================================
 
 // -----------------------------------------------------------------------------
+impl Debug for DescriptionData {
+    #[inline]
+    fn fmt(&self, f: &mut Formatter<'_>) -> core::fmt::Result {
+        Debug::fmt(&self.as_str(), f)
+    }
+}
+
+// -----------------------------------------------------------------------------
 impl Display for DescriptionData {
     #[inline]
     fn fmt(&self, f: &mut Formatter<'_>) -> core::fmt::Result {
         if let Some(value) = self.as_str() {
             write!(f, "\n\ndescription:")?;
             for line in value.lines() {
-                write!(f, "\n  {line}")?;
+                write!(f, "\n  {}", line.trim_end())?;
             }
         }
         Ok(())
