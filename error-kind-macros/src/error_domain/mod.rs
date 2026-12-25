@@ -12,12 +12,12 @@ mod match_into;
 // =============================================================================
 
 // -----------------------------------------------------------------------------
-use crate::common::{ErrorConfig, TraitKind, crate_path};
+use crate::common::{ErrorConfig, GenericsExt, TraitKind, crate_path};
 use proc_macro2::Span;
 use proc_macro2::TokenStream;
 use quote::quote;
 use syn::spanned::Spanned;
-use syn::{Data, DeriveInput, Error, Field, Fields, Result, Variant};
+use syn::{Data, DeriveInput, Error, Field, Fields, Result, Variant, parse_quote};
 
 // =============================================================================
 // HELPER FUNCTIONS
@@ -90,7 +90,12 @@ pub(super) fn expand_derive_macro(input: &DeriveInput) -> Result<TokenStream> {
     );
     let from_impls = from::expand_trait_impls(input, data, &config)?;
     let ident = &input.ident;
-    let (impl_generics, type_generics, where_clause) = input.generics.split_for_impl();
+    let generics = input.generics.with_type_bounds(&[
+        parse_quote!(::core::fmt::Debug),
+        parse_quote!(::core::fmt::Display),
+        parse_quote!(::core::marker::Copy),
+    ]);
+    let (impl_generics, type_generics, where_clause) = generics.split_for_impl();
     let crate_path = crate_path();
     Ok(quote!(
         impl #impl_generics #crate_path::ErrorDomain for #ident #type_generics #where_clause {}

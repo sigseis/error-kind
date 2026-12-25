@@ -3,7 +3,7 @@
 // =============================================================================
 
 // -----------------------------------------------------------------------------
-use crate::common::ErrorFmt;
+use crate::common::{ErrorFmt, GenericsExt};
 use proc_macro2::TokenStream;
 use quote::quote;
 use syn::spanned::Spanned;
@@ -138,7 +138,10 @@ fn expand_fmt_impl(item: &DeriveInput, data: &DataEnum) -> Result<Expr> {
 pub fn expand_display_impl(input: &DeriveInput, data: &DataEnum) -> Result<TokenStream> {
     let fmt_impl = expand_fmt_impl(input, data)?;
     let ident = &input.ident;
-    let (impl_generics, type_generics, where_clause) = input.generics.split_for_impl();
+    let generics = input
+        .generics
+        .with_type_bounds(&[parse_quote!(::core::fmt::Display)]);
+    let (impl_generics, type_generics, where_clause) = generics.split_for_impl();
     Ok(quote!(
         impl #impl_generics ::core::fmt::Display for #ident #type_generics #where_clause {
             fn fmt(&self, __ErrorCode_Formatter: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {

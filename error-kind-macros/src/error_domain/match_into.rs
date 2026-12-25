@@ -4,7 +4,7 @@
 
 // -----------------------------------------------------------------------------
 use super::get_single_field;
-use crate::common::crate_path;
+use crate::common::{GenericsExt, crate_path};
 use proc_macro2::TokenStream;
 use quote::quote;
 use syn::{Arm, DataEnum, DeriveInput, Expr, Result, Type, Variant, parse_quote};
@@ -17,7 +17,7 @@ use syn::{Arm, DataEnum, DeriveInput, Expr, Result, Type, Variant, parse_quote};
 fn expand_match_into_impl_arm(_item: &DeriveInput, variant: &Variant) -> Result<Arm> {
     let variant_name = &variant.ident;
     Ok(parse_quote!(
-        Self::#variant_name(kind) => T::from(kind)
+        Self::#variant_name(kind) => ::core::convert::From::from(kind)
     ))
 }
 
@@ -63,11 +63,15 @@ pub(super) fn expand_trait_impl(input: &DeriveInput, data: &DataEnum) -> Result<
     let from_types = expand_match_into_from_types(input, data)?;
     let match_into_impl = expand_match_into_impl(input, data)?;
     let ident = &input.ident;
-    let (impl_generics, type_generics, where_clause) = input.generics.split_for_impl();
+    let generics = input.generics.with_generic_params(&[
+        parse_quote!(__ErrorDomainFromType: #(::core::convert::From<#from_types>)+*),
+    ]);
+    let (impl_generics, _type_generics, _where_clause) = generics.split_for_impl();
+    let (_impl_generics, type_generics, where_clause) = input.generics.split_for_impl();
     Ok(quote!(
-        impl<T: #(From<#from_types>)+*> #impl_generics #crate_path::details::MatchInto<T> for #ident #type_generics #where_clause {
+        impl #impl_generics #crate_path::details::MatchInto<__ErrorDomainFromType> for #ident #type_generics #where_clause {
             #[inline]
-            fn match_into(self) -> T {
+            fn match_into(self) -> __ErrorDomainFromType {
                 #match_into_impl
             }
         }

@@ -13,6 +13,7 @@ release during this time, including patch releases.
 ### Added
 
 - `ErrorKind` now supports having attached associated data.
+- `ErrorDomain` and `ErrorKind` now support being complex generic types.
 - `Description` now supports `FnOnce() -> D`, to allow for lazy descriptions.
 - Whether to `Arc`/`Box`/`Rc` is now a decision the end-user can make.
 - `Described`, `Detailed`, `Diagnostics`, and `Enveloped` can be configured to
