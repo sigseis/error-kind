@@ -10,6 +10,8 @@ release during this time, including patch releases.
 
 ## [Unreleased]
 
+## [0.0.3] - 2026-12-25
+
 ### Added
 
 - `ErrorKind` now supports having attached associated data.
@@ -55,6 +57,7 @@ release during this time, including patch releases.
 
 - Published the initial version of the crate.
 
-[Unreleased]: https://github.com/sigseis/error-kind/compare/v0.0.1...HEAD
+[Unreleased]: https://github.com/sigseis/error-kind/compare/v0.0.3...HEAD
+[0.0.3]: https://github.com/sigseis/error-kind/compare/v0.0.2...v0.0.3
 [0.0.2]: https://github.com/sigseis/error-kind/compare/v0.0.1...v0.0.2
 [0.0.1]: https://github.com/sigseis/error-kind/releases/tag/v0.0.1
