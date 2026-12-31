@@ -65,13 +65,13 @@ The [`Diagnostic`] envelope even collects source lines and backtraces, which can
 
 **This system takes advantage of the heavy optimizations of the Rust compiler.**
 
-If an envelope type *doesn't* capture some piece of debugging information, it will aggressively inline to suggest to the calling code that the data is not needed.
+If an envelope type _doesn't_ capture some piece of debugging information, it will aggressively inline to suggest to the calling code that the data is not needed.
 
 ## Printing Locations and Backtraces
 
 The default display format for any envelope provided by this crate work in the following way:
 
-- `"{error}"` will print all collected *user-relevant* information.
+- `"{error}"` will print all collected _user-relevant_ information.
   - **Will Print:** description, context, and error kind.
   - **Will Omit:** backtraces and source locations.
 - `"{error:#}"` will print all collected information.

@@ -33,3 +33,7 @@ typed-ident = { version = "0.0.6", features = ["proc-macro"] }
 # ------------------------------------------------------------------------------
 [workspace.lints.rust]
 unsafe_code = "forbid"
+
+# ------------------------------------------------------------------------------
+[workspace.metadata.just-rust]
+primary = "error-kind"

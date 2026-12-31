@@ -54,13 +54,13 @@ macros = ["dep:error-kind-macros"]
 [[test]]
 name = "err"
 path = "tests/err/tests.rs"
-required-features = ["alloc", "macros"]
+required-features = ["alloc", "macros", "std"]
 
 # ------------------------------------------------------------------------------
 [[test]]
 name = "error"
 path = "tests/error/tests.rs"
-required-features = ["alloc", "macros"]
+required-features = ["alloc", "macros", "std"]
 
 # ------------------------------------------------------------------------------
 [[test]]

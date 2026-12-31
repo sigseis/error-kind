@@ -3,6 +3,7 @@
     <a href="https://crates.io/crates/error-kind"><img src="https://img.shields.io/crates/d/error-kind.svg" alt="Downloads"></a>
     <a href="https://github.com/sigseis/error-kind/blob/main/CHANGELOG.md"><img src="https://img.shields.io/badge/changelog-view-blue" alt="Changelog"></a>
     <a href="https://docs.rs/error-kind"><img src="https://docs.rs/error-kind/badge.svg" alt="docs.rs"></a>
+    <a href="https://deps.rs/crate/error-kind/latest"><img src="https://deps.rs/crate/error-kind/latest/status.svg" alt="deps.rs"></a>
 </div>
 
 # error-kind
@@ -143,6 +144,7 @@ pub struct Error {
     envelope: ErrorKind,
 }
 ```
+
 <br />
 </details>
 
@@ -152,10 +154,9 @@ pub struct Error {
 
 Multiple kinds of errors can occur down some code-paths.
 
-You can compose them together by creating an `ErrorDomain`.
+You can compose them together by creating an [`ErrorDomain`](https://docs.rs/error-kind/latest/error_kind/trait.ErrorDomain.html).
 
 ```rust
-# use std::path::Path;
 use error_kind::{error, WithContext, ErrorKind, ResultExt, TrivialError};
 
 #[derive(Copy, Clone, Debug, ErrorKind, Eq, PartialEq)]
@@ -229,7 +230,7 @@ assert_eq!(
 
 You can create multiple domains, and they can automatically compose into other superset domains.
 
-See the `ErrorDomain` documentation for more information.
+See the [`ErrorDomain`](https://docs.rs/error-kind/latest/error_kind/trait.ErrorDomain.html) documentation for more information.
 <br />
 </details>
 
@@ -239,7 +240,7 @@ See the `ErrorDomain` documentation for more information.
 
 Normal formatting doesn't print file and line numbers, because that may confuse end-users. However, it can still be printed by using the alternate formatting (`{error:#}`).
 
-*This depends on using envelopes that can capture this information.*
+_This depends on using envelopes that can capture this information._
 
 ```rust
 use error_kind::{ResultExt, TrivialError, WithContext};
@@ -286,6 +287,7 @@ println!("{:#}", parse_u64("abc").unwrap_err());
 // > ╰─ failed to parse: 'abc'
 // >    at your-crate/src/main.rs:28:10
 ```
+
 <br />
 </details>
 
@@ -295,9 +297,9 @@ println!("{:#}", parse_u64("abc").unwrap_err());
 
 Aside from the aforementioned derive macros, there are a few other helpful macros.
 
-**`#[error(...)]` allows you to automatically add context on a function.**
+**[`#[error(...)]`](https://docs.rs/error-kind/latest/error_kind/attr.error.html) allows you to automatically add context on a function.**
 
-The context will only be constructed on an error, and it will be attached on *any error* (even failed calls returning an error from a try-operator).
+The context will only be constructed on an error, and it will be attached on _any error_ (even failed calls returning an error from a try-operator).
 
 Exactly how (and if) context is collected depends on the envelope.
 
@@ -308,7 +310,6 @@ use error_kind::error;
 #[error("while attempting to read '{file:?}'")]
 fn process_file(file: &Path) -> Result<String, MyError> {
     let contents = read_file(file)?; // Some other helper function.
-    # todo!("{contents}");
     // ...
 }
 ```
@@ -320,14 +321,13 @@ fn process_file(file: &Path) -> Result<String, MyError> {
     ::error_kind::WithContext::with_context(
         (|| -> Result<String, MyError> {
             /* Original function body here. */
-            # todo!()
         })(),
         || format!("while attempting to read '{file:?}'"),
     )
 }
 ```
 
-**`Err!(...)` can be used to conditionally compile-out `alloc` functionality.**
+**[`Err!(...)`](https://docs.rs/error-kind/latest/error_kind/macro.Err.html) can be used to conditionally compile-out `alloc` functionality.**
 
 Aside from context information, errors can have an attached description:
 
@@ -388,10 +388,10 @@ This allows no-alloc crates to write dynamic error descriptions which they can o
 ## Features
 
 | **Name** | **Description**                                                                |
-|----------|--------------------------------------------------------------------------------|
+| -------- | ------------------------------------------------------------------------------ |
 | `alloc`  | Allows you to allocate diagnostic information, and wrap errors in `Arc`/`Box`. |
 | `std`    | Allows capturing of a backtraces on error using `std::backtrace`.              |
-| `macros` | Allows for use of all derive and attribute macros. *(enabled by default)*      |
+| `macros` | Allows for use of all derive and attribute macros. _(enabled by default)_      |
 
 ## When to Use
 
@@ -407,7 +407,4 @@ If your error type is simple (or you don't need diagnostics), consider implement
 
 ## License
 
-Licensed under either the
-[Apache License, Version 2.0](https://github.com/sigseis/error-kind/blob/main/LICENSE-APACHE)
-or [MIT license](https://github.com/sigseis/error-kind/blob/main/LICENSE-MIT),
-at your option.
+Licensed under either the **Apache License, Version 2.0** or **MIT license**, at your option.
