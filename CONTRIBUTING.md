@@ -43,7 +43,7 @@ cargo install cargo-hack
 Then, you can run this script (this may take some time):
 
 ```shell
-./scripts/test.sh
+just test
 ```
 
 ### Testing Coverage
@@ -59,7 +59,11 @@ cargo install tarpaulin
 Then you can run the coverage testing via:
 
 ```shell
-./scripts/coverage.sh
+cargo tarpaulin \
+  --all-features --doc --tests \
+  --out html \
+  --output-dir target \
+  --include-files 'error-kind/src/*'
 ```
 
 After running your tests, you can find the HTML output at `${TARGET}/tarpaulin-report.html`.
@@ -69,11 +73,11 @@ After running your tests, you can find the HTML output at `${TARGET}/tarpaulin-r
 Releases can be published by using the following script:
 
 ```shell
-./scripts/release.sh --dry-run
+just release --dry-run
 ```
 
 Fix any issues that have arisen, then...
 
 ```shell
-./scripts/release.sh
+just release
 ```
