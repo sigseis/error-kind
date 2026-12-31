@@ -1,6 +1,6 @@
 # Overview
 
-**Generate [`Error`] and [`ErrorKind`] types, with conditionally compiled diagnostics information!**
+**Generate `Error` and `ErrorKind` types, with conditionally compiled diagnostics information!**
 
 <div class="warning">
 
@@ -160,6 +160,7 @@ pub struct Error {
     envelope: ErrorKind,
 }
 ```
+
 <br />
 </details>
 
@@ -169,7 +170,7 @@ pub struct Error {
 
 Multiple kinds of errors can occur down some code-paths.
 
-You can compose them together by creating an [`ErrorDomain`].
+You can compose them together by creating an [`ErrorDomain`](https://docs.rs/error-kind/latest/error_kind/trait.ErrorDomain.html).
 
 ```rust
 # use std::path::Path;
@@ -252,7 +253,7 @@ assert_eq!(
 
 You can create multiple domains, and they can automatically compose into other superset domains.
 
-See the [`ErrorDomain`] documentation for more information.
+See the [`ErrorDomain`](https://docs.rs/error-kind/latest/error_kind/trait.ErrorDomain.html) documentation for more information.
 <br />
 </details>
 
@@ -262,7 +263,7 @@ See the [`ErrorDomain`] documentation for more information.
 
 Normal formatting doesn't print file and line numbers, because that may confuse end-users. However, it can still be printed by using the alternate formatting (`{error:#}`).
 
-*This depends on using envelopes that can capture this information.*
+_This depends on using envelopes that can capture this information._
 
 ```rust
 use error_kind::{ResultExt, TrivialError, WithContext};
@@ -309,6 +310,7 @@ println!("{:#}", parse_u64("abc").unwrap_err());
 // > ╰─ failed to parse: 'abc'
 // >    at your-crate/src/main.rs:28:10
 ```
+
 <br />
 </details>
 
@@ -318,9 +320,9 @@ println!("{:#}", parse_u64("abc").unwrap_err());
 
 Aside from the aforementioned derive macros, there are a few other helpful macros.
 
-**[`#[error(...)]`](`error`) allows you to automatically add context on a function.**
+**[`#[error(...)]`](https://docs.rs/error-kind/latest/error_kind/attr.error.html) allows you to automatically add context on a function.**
 
-The context will only be constructed on an error, and it will be attached on *any error* (even failed calls returning an error from a try-operator).
+The context will only be constructed on an error, and it will be attached on _any error_ (even failed calls returning an error from a try-operator).
 
 Exactly how (and if) context is collected depends on the envelope.
 
@@ -362,7 +364,7 @@ fn process_file(file: &Path) -> Result<String, MyError> {
 }
 ```
 
-**[`Err!(...)`](`Err!`) can be used to conditionally compile-out `alloc` functionality.**
+**[`Err!(...)`](https://docs.rs/error-kind/latest/error_kind/macro.Err.html) can be used to conditionally compile-out `alloc` functionality.**
 
 Aside from context information, errors can have an attached description:
 
@@ -437,14 +439,14 @@ This allows no-alloc crates to write dynamic error descriptions which they can o
 ## Features
 
 | **Name** | **Description**                                                                |
-|----------|--------------------------------------------------------------------------------|
+| -------- | ------------------------------------------------------------------------------ |
 | `alloc`  | Allows you to allocate diagnostic information, and wrap errors in `Arc`/`Box`. |
 | `std`    | Allows capturing of a backtraces on error using `std::backtrace`.              |
-| `macros` | Allows for use of all derive and attribute macros. *(enabled by default)*      |
+| `macros` | Allows for use of all derive and attribute macros. _(enabled by default)_      |
 
 ## When to Use
 
-You should use `error-kind` when you can accept a separation between the [`Error`] and [`ErrorKind`] types.
+You should use `error-kind` when you can accept a separation between the `Error` and `ErrorKind` types.
 
 As demonstrated, this separation is valuable because it grants you flexibility in how you format your errors depending on configuration. It also allows us to provide trait interfaces to let surrounding code stay marked-up with diagnostics information.
 
@@ -461,7 +463,7 @@ If your error type is simple (or you don't need diagnostics), consider implement
 This crate is intended to be used by defining types in your own crate, and then implementing the following traits as needed:
 
 | **Trait**       | **Purpose**                                                       |
-|-----------------|-------------------------------------------------------------------|
+| --------------- | ----------------------------------------------------------------- |
 | [`Error`]       | Denotes the type that wraps an [`ErrorKind`].                     |
 | [`ErrorKind`]   | Denotes an enum for categorizing semantically-related errors.     |
 | [`ErrorDomain`] | Denotes a composition of [`ErrorKind`]s (multiple failure kinds). |
@@ -475,8 +477,8 @@ The `Error` trait has a supertrait of `core::error::Error`, so it should be comp
 When defining your error type, you can optionally wrap it in an [`Envelope`] to collect additional information.
 
 | **Envelope**   | **Collects**                                                                        |
-|----------------|-------------------------------------------------------------------------------------|
-| *No Envelope*  | No additional information.                                                          |
+| -------------- | ----------------------------------------------------------------------------------- |
+| _No Envelope_  | No additional information.                                                          |
 | [`Described`]  | The error description stated at the failure-site.                                   |
 | [`Detailed`]   | The error description stated at the failure-site, and any context collected.        |
 | [`Diagnostic`] | As much information as possible; backtrace, context, description, source locations. |
@@ -493,10 +495,10 @@ Some things can differ depending on the envelope you use:
 
 There are also some additional macros to help make using the system easier.
 
-| **Macro**           | **Kind**   | **Purpose**                                                                                     |
-|---------------------|------------|-------------------------------------------------------------------------------------------------|
-| [`Err!`] / [`err!`] | Functional | Easily construct an error from an [`ErrorKind`], and accepts optional description information.  |
-| [`error`]           | Attribute  | Automatically append error context information when bubbling an error up the stack.             |
+| **Macro**           | **Kind**   | **Purpose**                                                                                    |
+| ------------------- | ---------- | ---------------------------------------------------------------------------------------------- |
+| [`Err!`] / [`err!`] | Functional | Easily construct an error from an [`ErrorKind`], and accepts optional description information. |
+| [`error`]           | Attribute  | Automatically append error context information when bubbling an error up the stack.            |
 
 The `#[error(...)]` attribute is attached to functions, and automatically appends more error diagnostics to errors propagating up the stack (from the attributed function or deeper).
 
